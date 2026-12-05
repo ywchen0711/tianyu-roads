@@ -5,6 +5,7 @@ const [w, h] = (process.argv[2] || '1280x720').split('x').map(Number);
 const hero = Number(process.argv[3] || 0);
 const T = await launch({ w, h });
 const { ev, shot } = T;
+await ev(() => { window.__jhFreeze = true; });
 const tag = w + 'x' + h;
 const BOSSES = [['guijian', 'baisha', [], 'slash'], ['kaiyan', 'qingshi', ['boss1'], 'summon'], ['tubaijie', 'liuhe', ['boss1', 'boss2', 'zhao_talked'], 'darts'],
   ['zuidao', 'wupeng', ['boss1', 'boss2', 'boss3'], 'teleport'], ['wanlijiang', 'luoyan', ['boss1', 'boss2', 'boss3', 'boss4'], 'teleport'], ['gududu', 'hanmei', [], 'swords'],
@@ -32,6 +33,21 @@ for (const [k] of TECH) {
   await ev(`(${TECH.find((t) => t[0] === k)[1].toString()})(window.__jh)`);
   await shot(`tech_${hero}_${k}_${tag}`);
 }
+
+// 招架 and 反彈: a perfect parry against a pirate's blow, and a palm arrow of 香九齡 parried back into him
+await ev(({ hero }) => { localStorage.clear(); const J = window.__jh; J.newGame(hero); J.talkThrough(); J.god(false); J.level(8); J.S.hp = 999; J.tp('r1', 600); J.talkThrough(); J.step(2);
+  J.G.enemies = []; const e = J.spawn('soldier', J.G.p.x + 30); e.face = -1; J.G.p.face = 1; e.st = 'wind'; e.t = 0.38; e.alert = true;
+  J.hold('guard', true); J.press('guard'); J.step(9); }, { hero });
+await shot(`parry_${hero}_${tag}`);
+await ev(() => { const J = window.__jh; J.step(10); J.hold('guard', false); });
+await shot(`parry2_${hero}_${tag}`);
+await ev(({ hero }) => { localStorage.clear(); const J = window.__jh; J.newGame(hero); J.talkThrough(); J.god(false); J.level(12); J.S.hp = 9999; J.S.flags.gu_talked = true; J.tp('tianjing'); J.talkThrough(); J.arena(); J.step(150); J.talkThrough();
+  const b = J.G.boss; b.mv = null; b.x = J.G.p.x + 150; J.G.p.face = 1; J.G.projs.length = 0; J.ult(2);
+  for (let i = 0; i < 200; i++) { J.step(1); const q = J.G.projs.find((q) => q.owner === 'e' && q.kind === 'bqi' && Math.abs(q.x - J.G.p.x) < 26); if (q) { J.hold('guard', true); J.press('guard'); J.step(2); break; } }
+  for (let i = 0; i < 60; i++) { J.step(1); if (J.G.projs.some((q) => q.reflected && Math.abs(q.x - b.x) < 30)) break; } }, { hero });
+await shot(`reflect_${hero}_${tag}`);
+await ev(() => { const J = window.__jh; J.step(3); J.hold('guard', false); });
+await shot(`reflect2_${hero}_${tag}`);
 // a town with its folk, and the ending
 await ev(({ hero }) => { const J = window.__jh; J.newGame(hero); J.talkThrough(); J.tp('tianjing', 1450); J.talkThrough(); J.step(10); }, { hero });
 await shot(`town_tianjing_${tag}`);

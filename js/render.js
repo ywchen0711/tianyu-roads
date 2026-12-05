@@ -288,6 +288,14 @@ function drawEnemy(g, e, cam, T) {
   if (e.boss && e.st === 'defeated' && e.cutDone) return;   // drawn by the cut effect
   const C = charOf(e.spec, e.boss ? 'boss:' + (e.spec.v || e.type) : 'grunt:' + e.type);
   if (e.boss && e.mv && e.mv.ph === 'wind') o.eyeFlash = (C.qi && C.qi.flash) || '#ff3040';
+  if (e.boss && e.mv && e.mv.name === 'ult' && e.mv.ph === 'tele') { // gathering power: rings of light close in on him
+    const col = e.mv.u.col || '#ff4040', k = e.mv.t / (e.mv.u.tele || 1);
+    g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 3; i++) { const r = 40 * (1 - ((k * 2 + i / 3) % 1)); g.globalAlpha = 0.5; crescent(g, sx, e.y - 22, r + 6, 2, i * 2.1 + G.time * 3, col, 0.8, 0.9); crescent(g, sx, e.y - 22, r + 6, 2, i * 2.1 + G.time * 3 + Math.PI, col, 0.8, 0.9); }
+    g.globalAlpha = 0.25 + 0.2 * Math.sin(G.time * 20); R(g, sx - 12, e.y - 48, 24, 48, col); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    o.eyeFlash = '#ffffff'; o.tint = [col, 0.25 + 0.2 * Math.sin(G.time * 18)];
+  }
+  if (!e.boss && e.heavyAtk && e.st === 'wind') o.tint = ['#ff6020', 0.3 + 0.3 * Math.sin(G.time * 30)];
   if (!e.boss && e.st === 'wind') o.eyeFlash = '#ff3040';
   drawHuman(g, C, e.anim, e.frame, sx, e.y, e.face, { ...o, wind: e.st === 'wind' || (e.mv && e.mv.ph === 'wind'), raise: e.raise });
   if (!e.boss && e.st === 'wind') eyeMark(g, sx, e.y - 46);
@@ -298,7 +306,16 @@ function drawPlayer(g, cam) {
   for (const gh of p.ghost) drawHuman(g, C, gh.anim, gh.frame, gh.x - cam, gh.y, gh.face, { hero: true, tint: [C.qi.mid, 0.8], alpha: 0.45 * (1 - gh.t / 0.25), smear: false });
   shadow(g, sx, groundAt(p.x), 18);
   if (p.inv > 0 && p.st !== 'dash' && Math.floor(p.inv * 20) % 2 && !p.dead) return;
-  drawHuman(g, C, p.anim, p.frame, sx, p.y, p.face, { hero: true });
+  drawHuman(g, C, p.anim, p.frame, sx, p.y, p.face, { hero: true, tint: p.counterT > 0 ? ['#ffffff', 0.25 + 0.2 * Math.sin(G.time * 30)] : null });
+  if (p.st === 'guard') { // 招架: the weapon raised before him
+    const B = C.blade, fx = sx + p.face * 11, fy = p.y - 34, perfect = p.gPress <= 0.18;
+    g.save(); g.translate(fx, 0); g.scale(p.face, 1);
+    if (B.scroll) drawBlade(g, 0, fy + 32, -Math.PI / 2, B, 1, -1, null, { open: 1, a: G.time });
+    else if (B.fan) drawBlade(g, 0, fy + 16, -Math.PI / 2 + 0.2, B, 1, -1, null, { open: 1, a: G.time });
+    else drawBlade(g, -2, fy + 30, -Math.PI / 2 - 0.15, B, 1, 0.5, null, { a: G.time });
+    g.restore();
+    if (perfect) { g.globalCompositeOperation = 'lighter'; crescent(g, sx + p.face * 8, p.y - 22, 22, 4, p.face > 0 ? 0 : Math.PI, '#ffffff', 0.7, 0.6); g.globalCompositeOperation = 'source-over'; }
+  }
   if (p.st === 'spin') { // the whirlwind: two crescents round him
     const k = p.t * 22;
     for (const s of [0, Math.PI]) { crescent(g, sx, p.y - 22, 36, 8, k + s, C.qi.mid, 0.4, 0.55); crescent(g, sx, p.y - 22, 35, 4, k + s, C.qi.light, 0.85, 0.55); }
@@ -366,8 +383,46 @@ const STYLE = {
     g.globalCompositeOperation = 'source-over';
   },
 };
+// telegraph markers and area attacks of the ultimates
+function drawHazard(g, q, x, y, t, cam) {
+  const col = q.col || '#ff4040';
+  if (q.kind === 'tline') { // where the beam will pass: a flickering line across the arena
+    const a = 0.35 + 0.45 * (Math.floor(t * 12) % 2); g.globalAlpha = a; R(g, q.x0 - cam, q.y, q.x1 - q.x0, 1, col); g.globalAlpha = a * 0.4; R(g, q.x0 - cam, q.y - 6, q.x1 - q.x0, 13, col); g.globalAlpha = 1;
+    for (let xx = q.x0; xx < q.x1; xx += 24) { px(g, xx - cam, q.y - 8, '#ffffff'); px(g, xx - cam, q.y + 8, '#ffffff'); }
+  } else if (q.kind === 'circle') { // the reach of a nova: an ellipse of dots on the ground
+    const k = 1 - q.life; g.globalAlpha = 0.5 + 0.4 * Math.sin(t * 16);
+    for (let i = 0; i < 64; i++) { const an = i / 64 * Math.PI * 2; px(g, q.x - cam + Math.cos(an) * q.r, q.y - 1 + Math.sin(an) * 6, i % 2 ? col : '#ffffff'); }
+    R(g, q.x - cam - q.r, q.y - 1, 2, 1, '#ffffff'); R(g, q.x - cam + q.r - 1, q.y - 1, 2, 1, '#ffffff'); void k; g.globalAlpha = 1;
+  } else if (q.kind === 'mark') { // the ground of the arena lit (a rush or a quake is coming)
+    g.globalAlpha = 0.25 + 0.25 * Math.sin(t * 14); R(g, q.x0 - cam, q.y - 2, q.x1 - q.x0, 3, col);
+    if (q.cracks) for (let xx = q.x0; xx < q.x1; xx += 18) pline(g, xx - cam, q.y - 1, xx - cam + 5, q.y - 5 - (xx % 7), col);
+    g.globalAlpha = 1;
+  } else if (q.kind === 'beam') { // the beam itself
+    const k = clamp(q.life / 0.5), hh = q.h * (0.6 + 0.4 * k);
+    g.globalCompositeOperation = 'lighter';
+    g.globalAlpha = 0.55 * k; R(g, q.x0 - cam, q.y - hh, q.x1 - q.x0, hh * 2, col);
+    if (q.style === 'rainbow') { const RB = ['#ff4a4a', '#ffa030', '#ffe040', '#50e070', '#4aa0ff', '#a060ff']; for (let i = 0; i < 6; i++) { g.globalAlpha = 0.8 * k; R(g, q.x0 - cam, q.y - hh + i * hh / 3, q.x1 - q.x0, Math.ceil(hh / 3), RB[i]); } }
+    g.globalAlpha = 0.9 * k; R(g, q.x0 - cam, q.y - hh * 0.3, q.x1 - q.x0, hh * 0.6, '#ffffff');
+    for (let i = 0; i < 40; i++) { const xx = q.x0 + ((i * 37 + t * 600) % (q.x1 - q.x0)); g.globalAlpha = 0.8 * k; R(g, xx - cam, q.y - hh - 3 + (i % 5) * (hh * 0.5), 6, 1, '#ffffff'); }
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  } else if (q.kind === 'ring') { // two walls of force rolling outward
+    g.globalCompositeOperation = 'lighter';
+    for (const d of [-1, 1]) { const xx = q.x + d * q.r - cam; for (let k = 0; k < 4; k++) { g.globalAlpha = 0.5 - k * 0.1; R(g, xx - d * k * 4 - 3, q.y - q.h + k * 3, 6, q.h - k * 3, k ? col : '#ffffff'); } }
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  }
+}
 // what falls from the sky (a boss's 'swords' move): ice spikes, plum blossoms, or a rain of weapons
 const FALL = {
+  snake(g, q, x, y, t) {
+    if (q.kind === 'warn') { if (Math.floor(t * 14) % 2) R(g, x - 6, y - 1, 13, 2, '#80ff40'); return; }
+    for (let i = 0; i < 14; i++) px(g, x + Math.sin(i * 0.8 + t * 18) * 2, y - i, i < 2 ? '#e0ff60' : i % 2 ? '#4ac040' : '#2a8a2a');
+    px(g, x - 1, y, '#ff3030');
+  },
+  feather(g, q, x, y, t) {
+    if (q.kind === 'warn') { if (Math.floor(t * 14) % 2) R(g, x - 6, y - 1, 13, 2, '#8ec4ff'); return; }
+    const sw = Math.sin(t * 10 + (q.seed || 0)) * 2;
+    for (let i = 0; i < 12; i++) { px(g, x + sw * (i / 12), y - i, '#e8f4ff'); if (i > 2 && i < 11) { px(g, x + sw * (i / 12) - 1 - (i % 3 === 0), y - i, '#5a90ff'); px(g, x + sw * (i / 12) + 1, y - i, '#2e64e0'); } }
+  },
   ice(g, q, x, y, t) {
     if (q.kind === 'warn') { if (Math.floor(t * 14) % 2) R(g, x - 6, y - 1, 13, 2, '#9ae8ff'); return; }
     for (let i = 0; i < 22; i++) { const w = Math.max(0, 2 - Math.floor(i / 8)); R(g, x - w, y - i, w * 2 + 1, 1, i < 4 ? '#ffffff' : i % 3 ? '#bff0ff' : '#7ad0f0'); }
@@ -387,6 +442,9 @@ function drawProjs(g, cam, t) {
   for (const q of G.projs) {
     const x = q.x - cam, y = q.y;
     if (x < -40 || x > VW + 40) continue;
+    if (q.kind === 'tline' || q.kind === 'circle' || q.kind === 'mark' || q.kind === 'beam' || q.kind === 'ring') { drawHazard(g, q, x, y, t, cam); continue; }
+    if (q.big) { g.save(); g.translate(Math.round(x), Math.round(y)); g.scale(2.2, 2.2); const q2 = { ...q }; if (q.style && STYLE[q.style]) STYLE[q.style](g, q2, 0, 0, t, 0); else { const Q = q.q, ang = q.ang ?? 0; g.globalCompositeOperation = 'lighter'; crescent(g, 0, 0, 16, 10, ang, Q.outer || Q.mid, 0.5); crescent(g, 0, 0, 15, 6, ang, Q.light, 0.85); g.globalCompositeOperation = 'source-over'; crescent(g, 0, 0, 14, 3, ang, '#ffffff', 0.95); } g.restore();
+      if (!q.reflected) { g.globalAlpha = 0.5 + 0.4 * Math.sin(t * 20); R(g, x - 1, y - 30, 3, 3, '#7ac8ff'); g.globalAlpha = 1; } continue; }
     if ((q.kind === 'qi' || q.kind === 'bqi') && q.style && STYLE[q.style]) { STYLE[q.style](g, q, x, y, t, cam); continue; }
     if (q.kind === 'dart' && q.style && STYLE[q.style]) { STYLE[q.style](g, { ...q, q: { mid: q.col, light: '#ffffff', outer: q.col, dark: q.col } }, x, y, t, cam, true); continue; }
     if ((q.kind === 'fsword' || q.kind === 'warn') && q.style && FALL[q.style]) { FALL[q.style](g, q, x, y, t); continue; }
@@ -398,7 +456,7 @@ function drawProjs(g, cam, t) {
       g.globalCompositeOperation = 'source-over'; crescent(g, x, y, R0, 3, ang, '#ffffff', 0.95);
     } else if (q.kind === 'arrow') { const a = Math.atan2(q.vy, q.vx); pline(g, x, y, x - Math.cos(a) * 10, y - Math.sin(a) * 10, '#8a6a4a'); px(g, x, y, '#e0e8f0'); px(g, x - Math.cos(a) * 10, y - Math.sin(a) * 10 - 1, '#e8e0d0'); }
     else if (q.kind === 'dart') { R(g, x - 2, y, 4, 1, q.col || '#e0e8ff'); px(g, x, y - 1, '#ffffff'); }
-    else if (q.kind === 'shock') { for (let i = 0; i < 4; i++) { const h = 10 - i * 2; R(g, x - Math.sign(q.vx) * i * 4, y - h + 4, 3, h, i ? '#b8a890' : '#f0e8d8'); } }
+    else if (q.kind === 'shock') { const T2 = q.tall ? 2 : 1; if (q.tall) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.4; R(g, x - 4, y - 26, 8, 30, G.ultCol || '#ff8040'); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } for (let i = 0; i < 4; i++) { const h = (10 - i * 2) * T2; R(g, x - Math.sign(q.vx) * i * 4, y - h + 4, 3, h, i ? '#b8a890' : '#f0e8d8'); } }
     else if (q.kind === 'fire') { g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 10; i++) { const fx = x + Math.sin(t * 20 + i) * 6, fy = y - i * 2 + 10; R(g, fx - 3, fy, 6 - i * 0.4, 3, i < 4 ? '#ff3010' : i < 7 ? '#ff8020' : '#ffd060'); } g.globalCompositeOperation = 'source-over'; }
     else if (q.kind === 'flask') { R(g, x - 2, y - 2, 4, 4, '#60c040'); px(g, x, y - 3, '#a0ff80'); }
     else if (q.kind === 'cloud') { for (let i = 0; i < 26; i++) { const cx = x + Math.sin(t * 1.3 + i * 2.1) * 26, cy = y - 6 - (i % 7) * 5 + Math.cos(t + i) * 3; g.globalAlpha = 0.35 * clamp(q.life); R(g, cx - 3, cy - 2, 7, 5, i % 2 ? '#60b040' : '#408a30'); } g.globalAlpha = 1; }
@@ -529,6 +587,7 @@ export function renderWorld(g) {
   drawGround(g, M, T, cam);
   // bridges over the canals sit on top of the ground line
   for (const p of M.props || []) if (p.t === 'bridge') { const br = PR.archBridge(p.w, 22, ['#1a2232', '#2e3a50', '#4e5e7a']); g.drawImage(br.cv, Math.round(p.x - cam), GROUND - 28); }
+  if (G.ultT > 0) { g.fillStyle = `rgba(4,2,10,${Math.min(0.5, G.ultT * 0.6)})`; g.fillRect(0, 0, VW, VH); }
   drawNpcs(g, T, cam, t);
   drawPickups(g, cam, t);
   const order = G.enemies.slice().sort((a, b) => (a.dead ? 0 : 1) - (b.dead ? 0 : 1));

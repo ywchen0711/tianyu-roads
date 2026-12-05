@@ -38,5 +38,15 @@ console.log('swings from the touch button:', (await ev(() => window.__jh.G.p.swi
 const s = await ev(() => window.__jh.state());
 console.log('after touch attack: anim', await ev(() => window.__jh.G.p.anim + ' ' + window.__jh.G.p.st));
 await shot('phone_fight');
+// hold the 架 button: the guard on a phone
+await ev(() => { const J = window.__jh; J.tp('baisha', 1100); J.step(20); });
+await wait(300);
+const lay2 = await ev(() => window.__jhLayout());
+const gb = lay2.find((x) => x.b === 'guard');
+console.log('guard button', JSON.stringify(gb));
+await page.touchscreen.touchStart(gb.x / 2, gb.y / 2); await wait(300);
+console.log('state while holding 架:', await ev(() => window.__jh.G.p.st));
+await shot('phone_guard');
+await page.touchscreen.touchEnd();
 console.log('errors:', T.errors.length ? T.errors : 'none');
 await T.browser.close();

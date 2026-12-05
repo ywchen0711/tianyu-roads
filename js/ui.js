@@ -92,7 +92,7 @@ function drawNumbers() {
   }
   // names of the folk nearby, and the prompt
   const p = G.p;
-  for (const n of G.npcs) if (!n.hidden && Math.abs(n.x - p.x) < 60) text(n.name, wx(n.x), wy(n.y - 52), fs(5.5, 11), '#f4e4c0', { align: 'center', kai: true });
+  for (const n of G.npcs) if (!n.hidden && (Math.abs(n.x - p.x) < 60 || window.__jhAllNames)) text(n.name, wx(n.x), wy(n.y - 52), fs(5.5, 11), '#f4e4c0', { align: 'center', kai: true });
   if (G.prompt && UI.mode === 'play' && !UI.dlg) {
     const r = G.prompt.ref, x = wx(G.prompt.kind === 'npc' ? r.x : r.x + r.doorX), y = wy((G.prompt.kind === 'npc' ? r.y : p.y) - 62) + Math.sin(G.time * 5) * u(1);
     const key = touch.on ? '談' : lastDevice === 'pad' ? 'RB' : '↑/E';
@@ -117,6 +117,7 @@ function drawHUD() {
   bar(bx, oy + m + bh * 3.4, bw, bh * 0.8, S.qi / maxQi(), '#3a7aff');
   text(Math.ceil(S.hp) + '/' + maxHp(), bx + 3 * dpr, oy + m + bh * 2.5, bh * 0.95, '#fff', { bold: true });
   bar(bx, oy + m + bh * 4.6, bw, Math.max(2, bh * 0.3), S.exp / expNext(), '#e8c040');
+  if (G.p) { const gp = G.p; bar(bx, oy + m + bh * 7.0, bw * 0.5, Math.max(2, bh * 0.4), gp.gMeter / 100, gp.broken > 0 ? '#ff5040' : gp.st === 'guard' ? '#e8f0ff' : '#8a9ab8'); text('架', bx + bw * 0.5 + 4 * dpr, oy + m + bh * 7.2, fs(4.5, 10), '#c8d0e0', { kai: true }); }
   text('銀 ' + S.gold + ' 兩　藥 ×' + (S.items.med || 0), bx, oy + m + bh * 5.9, fs(5, 11), '#e8dcc0', { kai: true });
   // place and goal (top right)
   const M = G.map;
@@ -287,18 +288,18 @@ function drawCols(dt) {
 // over a sweep of ink
 export function showMove(name, o = {}) {
   const k = o.boss ? 'mvBoss' : 'mvHero'; if (UI[k] && UI[k].name === name && UI[k].t < 0.5) return;
-  UI[k] = { name, t: 0, col: o.col, seal: o.seal };
+  UI[k] = { name, t: 0, col: o.col, seal: o.seal, tag: o.tag, plain: o.plain, ult: o.ult };
   if (o.boss && UI.cols && UI.cols.t < 3) UI.cols.t = 3;   // the boss's opening words give way to his move
 }
-const MV_DUR = 1.5;
-export function updMoveCards(dt) { for (const k of ['mvHero', 'mvBoss']) if (UI[k]) { UI[k].t += dt; if (UI[k].t > MV_DUR) UI[k] = null; } }
+const MV_DUR = 1.5, TAGS = { reflect: ['可反彈', '#8ad0ff'], dodge: ['不可招架・閃避', '#ff7060'], guard: ['可招架', '#ffe080'], jump: ['不可招架・躍起', '#ff7060'] };
+export function updMoveCards(dt) { for (const k of ['mvHero', 'mvBoss']) if (UI[k]) { UI[k].t += dt; if (UI[k].t > (UI[k].ult ? 2.2 : MV_DUR)) UI[k] = null; } }
 export function clearMoveCards() { UI.mvHero = null; UI.mvBoss = null; }
 function drawMoveCards() {
   for (const k of ['mvHero', 'mvBoss']) {
     const c = UI[k]; if (!c) continue;
-    const D = MV_DUR;
+    const D = c.ult ? 2.2 : MV_DUR;
     const boss = k === 'mvBoss', n = c.name.length;
-    let size = fs(14, 24); const maxW = Math.min(W * 0.62, u(250)); if (size * 1.05 * n > maxW) size = maxW / (n * 1.05);
+    let size = fs(c.plain ? 10 : c.ult ? 16 : 14, c.plain ? 18 : 24); const maxW = Math.min(W * 0.62, u(250)); if (size * 1.05 * n > maxW) size = maxW / (n * 1.05);
     const fade = clamp(Math.min(c.t / 0.12, (D - c.t) / 0.35)), wipe = ease(c.t / 0.2), tw = size * 1.05 * n;
     const cx = boss ? ox + VW * s * 0.6 : ox + VW * s * 0.34, cy = oy + VH * s * (boss ? 0.4 : 0.26);
     const x0 = cx - tw / 2 - size * 0.8, w = (tw + size * 1.6) * wipe;
@@ -316,6 +317,7 @@ function drawMoveCards() {
     V.lineWidth = Math.max(1, size * 0.07); V.strokeStyle = 'rgba(10,0,0,0.9)'; V.strokeText(c.name, 0, 0);
     V.fillStyle = '#fbf3e2'; V.fillText(c.name, 0, 0); V.shadowBlur = 0;
     V.restore();
+    if (c.tag && TAGS[c.tag]) { V.globalAlpha = fade; const [tt, tc] = TAGS[c.tag], ts2 = Math.max(11 * dpr, size * 0.42); V.font = F(ts2, 700, KAI); const w2 = V.measureText(tt).width + ts2; V.fillStyle = 'rgba(8,4,8,0.8)'; V.fillRect(cx - w2 / 2, cy + size * 0.85, w2, ts2 * 1.5); V.strokeStyle = tc; V.lineWidth = dpr; V.strokeRect(cx - w2 / 2, cy + size * 0.85, w2, ts2 * 1.5); text(tt, cx, cy + size * 0.85 + ts2 * 0.75, ts2, tc, { align: 'center', kai: true, bold: true }); V.globalAlpha = 1; }
     if (c.seal && wipe > 0.9) { V.globalAlpha = fade; seal(Math.min(cx + tw / 2 + size * 0.75, W - size * 0.5), cy - size * 0.35, size * 0.62, c.seal, boss ? '#2a3a8a' : '#b0141f'); V.globalAlpha = 1; }
   }
 }
@@ -393,7 +395,7 @@ function updMenu() {
 function menuRows(tab) {
   if (tab === 1) return ['med', 'qiPill', 'bigPill'].map((id) => ({ label: ITEMS[id].name + '　×' + (S.items[id] || 0), desc: ITEMS[id].desc, fn: () => useItem(id) }))
     .concat(Object.keys(S.keyItems).filter((k) => KEY_ITEMS[k]).map((k) => ({ label: '◇ ' + KEY_ITEMS[k][0], desc: KEY_ITEMS[k][1] })));
-  if (tab === 2) return Object.keys(TECHS).filter((k) => S.techs[k]).map((k) => ({ label: techName(k) + '　〔' + (touch.on ? touchHow(k) : TECHS[k].how) + '〕', desc: techDesc(k) }));
+  if (tab === 2) return [{ label: '招架・反彈　〔' + (touch.on ? '架' : 'O / F') + '〕', desc: '按住招架擋下攻擊（耗架勢）；出手前一瞬按下為「招架」，敵人失衡、可反擊，飛來的暗器氣勁「反彈」回去。' }].concat(Object.keys(TECHS).filter((k) => S.techs[k]).map((k) => ({ label: techName(k) + '　〔' + (touch.on ? touchHow(k) : TECHS[k].how) + '〕', desc: techDesc(k) })));
   if (tab === 3) {
     const rows = [{ label: '主線：' + objective(), desc: '' }];
     for (const [id, st] of Object.entries(S.quests)) { const Q = QUESTS[id], pr = questProgress(id); rows.push({ label: (st === 'done' ? '✓ ' : '・') + Q.title + '（' + Q.where + '）' + (st === 'active' && pr ? '　' + pr[0] + '/' + pr[1] : ''), desc: st === 'done' ? '已完成' : Q.desc }); }
@@ -552,10 +554,11 @@ function drawTouch() {
   const bx = W - m - r, by = H - m - r;
   const btns = [
     { b: 'atk', x: bx - r * 1.2, y: by - r * 0.2, r: r * 0.95, l: '攻' }, { b: 'jump', x: bx + r * 0.1, y: by - r * 1.6, r: r * 0.8, l: '跳' },
-    { b: 'dodge', x: bx - r * 2.9, y: by + r * 0.15, r: r * 0.72, l: '閃' }, { b: 'qi', x: bx - r * 2.5, y: by - r * 1.75, r: r * 0.72, l: '氣' },
+    { b: 'dodge', x: bx - r * 2.9, y: by + r * 0.15, r: r * 0.72, l: '閃' }, { b: 'qi', x: bx - r * 2.6, y: by - r * 1.75, r: r * 0.72, l: '氣' },
+    { b: 'guard', x: bx - r * 1.0, y: by - r * 2.6, r: r * 0.65, l: '架' },
     { b: 'menu', x: W / 2 + r * 0.7, y: m + r * 0.5, r: r * 0.42, l: '☰' }, { b: 'med', x: W / 2 - r * 0.7, y: m + r * 0.5, r: r * 0.42, l: '藥' },
   ];
-  if (G.prompt) btns.push({ b: 'talk', x: bx - r * 0.2, y: by - r * 3.4, r: r * 0.7, l: '談' });
+  if (G.prompt) btns.push({ b: 'talk', x: bx - r * 2.3, y: by - r * 3.3, r: r * 0.7, l: '談' });
   for (const b of btns) {
     const on = held[b.b];
     V.globalAlpha = touch.active ? (on ? 0.85 : 0.5) : 0.18;

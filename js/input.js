@@ -1,11 +1,11 @@
 // Keyboard, gamepad and touch, merged into one set of buttons:
-// left right up down, atk (J), jump (K), dodge (L), qi (I), talk (E / up), menu (Esc / M), med (U), ok, back.
+// left right up down, atk (J), jump (K), dodge (L), qi (I), guard (O / F), talk (E / up), menu (Esc / M), med (U), ok, back.
 // `held` is the state now; `hit` the buttons pressed since the last frame (cleared by endFrame()).
 export const held = {}, hit = {};
 const KEYS = {
   ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down',
   KeyJ: 'atk', KeyZ: 'atk', KeyK: 'jump', Space: 'jump', KeyX: 'jump', KeyL: 'dodge', ShiftLeft: 'dodge', ShiftRight: 'dodge', KeyC: 'dodge',
-  KeyI: 'qi', KeyV: 'qi', KeyE: 'talk', Enter: 'ok', NumpadEnter: 'ok', Escape: 'menu', KeyM: 'map', Tab: 'menu', KeyU: 'med', Backspace: 'back',
+  KeyI: 'qi', KeyV: 'qi', KeyO: 'guard', KeyF: 'guard', KeyE: 'talk', Enter: 'ok', NumpadEnter: 'ok', Escape: 'menu', KeyM: 'map', Tab: 'menu', KeyU: 'med', Backspace: 'back',
 };
 export let lastDevice = 'key';
 const press = (b) => { if (!held[b]) hit[b] = true; held[b] = true; };
@@ -26,7 +26,7 @@ export function simHold(b, on) { sim[b] = on; if (on) press(b); else release(b);
 export function simPress(b) { hit[b] = true; }
 
 // ---- gamepad (standard mapping)
-const PAD = { 0: 'jump', 1: 'dodge', 2: 'atk', 3: 'qi', 4: 'med', 5: 'talk', 9: 'menu', 8: 'map', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
+const PAD = { 0: 'jump', 1: 'dodge', 2: 'atk', 3: 'qi', 4: 'med', 5: 'talk', 6: 'guard', 7: 'guard', 9: 'menu', 8: 'map', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
 const padPrev = {};
 export function pollPad() {
   const pads = navigator.getGamepads ? navigator.getGamepads() : [];

@@ -27,9 +27,9 @@ export function loadSaved() { try { const s = JSON.parse(localStorage.getItem(SA
 // ---- runtime
 export const G = {
   mapId: '', map: null, cam: 0, camT: 0, p: null, enemies: [], npcs: [], projs: [], fx: [], pickups: [], texts: [], events: [], time: 0,
-  hitstop: 0, slow: 1, slowT: 0, shake: 0, flash: 0, arena: null, boss: null, lock: false, prompt: null, god: false, toasts: [], combatT: 0,
+  stats: {}, hitstop: 0, slow: 1, slowT: 0, shake: 0, flash: 0, arena: null, boss: null, lock: false, prompt: null, god: false, toasts: [], combatT: 0,
 };
-const ev = (type, o = {}) => G.events.push({ type, ...o });
+const ev = (type, o = {}) => { G.stats[type] = (G.stats[type] || 0) + 1; G.events.push({ type, ...o }); };
 export const toast = (text, dur = 2.4) => {
   const key = text.slice(0, 4), old = G.toasts.find((t) => t.text.slice(0, 4) === key);
   if (old) { old.text = text; old.t = Math.min(old.t, 0.2); old.dur = dur; return; }
@@ -73,7 +73,7 @@ export function loadMap(id, entry = 'start', x = null) {
   // event enemies that come with an accepted side task
   if (M.thugs && S.quests[M.thugs.q] === 'active' && !S.flags.thugs_done) for (const [t, ex] of M.thugs.at) { const e = makeEnemy(t, ex, M.ch); e.tag = 'thugs'; G.enemies.push(e); }
   if (M.thief && S.quests[M.thief.q] === 'active' && !S.flags.thief_done) { const e = makeEnemy('thief', M.thief.x, M.ch); e.tag = 'thief'; G.enemies.push(e); }
-  if (M.lostHunter && S.quests.hunter === 'active' && !S.flags.hunter_found) G.npcs.push(makeNpc({ id: 'lostHunter', look: 'youthB', name: '受傷的獵戶', x: M.lostHunter }, M));
+  if (M.lostHunter && S.quests.hunter === 'active' && !S.flags.hunter_found) G.npcs.push(makeNpc({ id: 'lostHunter', look: 'youthB', name: '彎月狐', x: M.lostHunter }, M));
   G.cam = clamp(G.p.x - VW / 2, 0, M.w - VW); G.camT = G.cam;
   ev('mapEnter', { id });
   persist();
@@ -99,7 +99,7 @@ function makeNpc(n, M) {
 // ---- the hero
 function makePlayer(x) {
   return { x, y: groundAt(x), vx: 0, vy: 0, face: 1, ground: true, st: 'normal', t: 0, atk: null, combo: 0, buf: 0, coyote: 0, inv: 0, dashCd: 0, airDash: true,
-    hurtT: 0, anim: 'idle', frame: 0, at: 0, swingId: 0, ghost: [], spinHits: 0, healT: 0, dead: false, qiT: 0 };
+    hurtT: 0, anim: 'idle', frame: 0, at: 0, swingId: 0, ghost: [], spinHits: 0, healT: 0, dead: false, qiT: 0, gMeter: 100, gPress: 9, broken: 0, counterT: 0, gIdle: 0 };
 }
 const ATK = {
   a1: { anim: 'attack', fps: 22, n: 6, act: [2, 3], box: [2, -36, 52, -4], mult: 1.0, kb: 70, step: 50 },
@@ -120,7 +120,11 @@ function canAct(p) { return !G.lock && !p.dead; }
 
 function updatePlayer(p, dt) {
   const M = G.map;
-  p.t += dt; p.bindT = Math.max(0, (p.bindT || 0) - dt); p.inv = Math.max(0, p.inv - dt); p.dashCd = Math.max(0, p.dashCd - dt); p.buf = Math.max(0, p.buf - dt);
+  p.t += dt; p.bindT = Math.max(0, (p.bindT || 0) - dt);
+  // the guard: how long since it was pressed (the perfect-parry window), its meter, a broken guard, the counter window
+  if (canAct(p) && hit.guard) p.gPress = 0; else p.gPress += dt;
+  p.broken = Math.max(0, p.broken - dt); p.counterT = Math.max(0, p.counterT - dt);
+  if (p.st !== 'guard') { p.gIdle += dt; if (p.gIdle > 0.4) p.gMeter = Math.min(100, p.gMeter + dt * 40); } p.inv = Math.max(0, p.inv - dt); p.dashCd = Math.max(0, p.dashCd - dt); p.buf = Math.max(0, p.buf - dt);
   if (p.ground) { p.coyote = 0.09; p.airDash = true; } else p.coyote = Math.max(0, p.coyote - dt);
   S.qi = Math.min(maxQi(), S.qi + dt * (G.combatT > 0 ? 3 : 8));
   const ctl = canAct(p);
@@ -140,6 +144,7 @@ function updatePlayer(p, dt) {
         p.jbuf = 0;
       }
       if (!held.jump && p.vy < -140) p.vy = -140;   // a short hop when the button is let go
+      if (ctl && held.guard && p.ground && !p.broken && p.gMeter > 5) { startGuard(p); break; }
       if (ctl && hit.dodge && p.dashCd <= 0 && (p.ground || p.airDash) && !(p.bindT > 0)) { startDash(p, want || p.face); break; }
       if (ctl && hit.qi) { if (D && S.techs.heal) { tryHeal(p); break; } tryQi(p); break; }
       if (p.buf > 0) {
@@ -161,6 +166,7 @@ function updatePlayer(p, dt) {
       }
       if (p.akey === 'air' && p.ground) { p.st = 'normal'; break; }
       if (p.t >= end + (p.akey === 'a3' ? 0.12 : 0.02)) { p.st = 'normal'; p.combo = p.t < end + 0.2 ? p.combo : 0; }
+      if (ctl && hit.guard && p.ground && !p.broken && p.t > a.act[1] / a.fps) { startGuard(p); break; }
       if (ctl && hit.dodge && p.dashCd <= 0 && p.t > a.act[1] / a.fps) startDash(p, (Rt ? 1 : 0) - (L ? 1 : 0) || p.face);
       else if (ctl && hit.qi && p.t > (a.act[1] + 1) / a.fps) { if (D && S.techs.heal) tryHeal(p); else tryQi(p); }
       break;
@@ -193,6 +199,15 @@ function updatePlayer(p, dt) {
       p.vx = 0;
       if (p.t > 0.7 && !p.healed) { p.healed = true; const h = Math.round(maxHp() * 0.35); S.hp = Math.min(maxHp(), S.hp + h); popText(p.x, p.y - 46, '+' + h, '#7aff9a'); sfx.heal(); }
       if (p.t > 0.9) p.st = 'normal';
+      break;
+    }
+    case 'guard': { // 招架: hold to block (chip damage, the meter drains); pressed just before a hit it is a perfect parry
+      p.vx = lerp(p.vx, 0, Math.min(1, dt * 14)); p.gIdle = 0;
+      const want = (Rt ? 1 : 0) - (L ? 1 : 0); if (want) p.face = want;
+      p.gMeter = Math.max(0, p.gMeter - dt * 6);
+      if (!held.guard || !ctl || p.gMeter <= 0) { p.st = 'normal'; break; }
+      if (hit.dodge && p.dashCd <= 0) { startDash(p, want || p.face); break; }
+      if (p.buf > 0 && p.counterT > 0) { p.buf = 0; p.st = 'normal'; p.combo = 1; startAttack(p, 'a1'); }
       break;
     }
     case 'hurt': {
@@ -237,6 +252,7 @@ function pickPlayerAnim(p, dt) {
   else if (p.st === 'qi') { anim = 'attack'; frame = p.t < 0.06 ? 1 : p.t < 0.14 ? 2 : 3; }
   else if (p.st === 'spin') { anim = 'attack'; frame = 2 + (Math.floor(p.t * 16) % 2); }
   else if (p.st === 'heal') { anim = 'crouch'; frame = 2; }
+  else if (p.st === 'guard') { anim = 'idle'; frame = 0; }
   else if (p.st === 'hurt') { anim = 'hurt'; frame = Math.min(2, Math.floor(p.t * 10)); }
   else if (p.st === 'dead') { anim = 'crouch'; frame = 2; }
   else if (p.st === 'cut') { anim = 'attack'; frame = 3; }
@@ -257,6 +273,7 @@ function fireQi(p) {
   for (const a of angs) G.projs.push({ kind: 'qi', owner: 'p', x, y, vx: Math.cos(a) * 330 * p.face, vy: Math.sin(a) * 330, ang: p.face > 0 ? a : Math.PI - a, dmg, life: 0.9, r: 13, hitList: new Set(), q: C.qi, style: C.qi.style, glyphs: C.glyphs, t: 0, seed: Math.random() * 99 });
   sfx.qi();
 }
+function startGuard(p) { p.st = 'guard'; p.t = 0; p.vx *= 0.3; }
 function startSpin(p) { S.qi -= 15; p.st = 'spin'; p.t = 0; p.spinStep = -1; ev('move', { id: 'spin' }); }
 function tryHeal(p) {
   if (S.qi < 40) { popText(p.x, p.y - 50, '內力不足', '#8ab0ff'); sfx.deny(); return; }
@@ -282,7 +299,8 @@ function meleeHit(p, a) {
     if (!overlap(box, hurtBox(e))) continue;
     p.hitList.add(e);
     const dir = a.both ? Math.sign(e.x - p.x) || p.face : p.face;
-    damageEnemy(e, atk() * a.mult, dir, a.kb, a.heavy);
+    const ctr = p.counterT > 0; if (ctr) { p.counterT = 0; ev('counter'); }
+    damageEnemy(e, atk() * a.mult * (ctr ? 2 : 1), dir, ctr ? 220 : a.kb, a.heavy || ctr);
   }
   // projectiles can be cut out of the air by the blade
   for (const q of G.projs) if (q.owner === 'e' && q.cuttable && !q.dead) { if (overlap(box, [q.x - 5, q.y - 5, q.x + 5, q.y + 5])) { q.dead = true; spark(q.x, q.y, '#ffffff', 6); sfx.clang(); } }
@@ -330,9 +348,36 @@ export function gainExp(n) {
   S.exp += n;
   while (S.exp >= expNext()) { S.exp -= expNext(); S.lv++; S.hp = maxHp(); S.qi = maxQi(); ev('levelUp', { lv: S.lv }); sfx.level(); }
 }
-export function hurtPlayer(dmg, dir, kb = 140, src = '') {
+// a blow against the hero. o: { e: the attacker, unblock: guard does nothing (dodge it) }. Returns 'parry', 'block', true
+// (hit) or false (missed / invulnerable)
+export function guardFaces(dir) { const p = G.p; return p.st === 'guard' && dir !== 0 && p.face === -Math.sign(dir); }
+export const PARRY_WINDOW = 0.18;
+export function parryNow() { return G.p.st === 'guard' && G.p.gPress <= PARRY_WINDOW; }
+function staggerFoe(e, dir) {
+  if (!e || e.dead) return;
+  if (e.boss) { if (e.mv && e.mv.name === 'ult') G.ultT = 0; e.stun = 0.9; e.mv = null; e.cd = Math.max(e.cd, 0.6); e.vx = -dir * 80; e.flash = 0.15; }
+  else { e.st = 'hurt'; e.t = -0.5; e.vx = -dir * 160; e.flash = 0.15; e.heavyAtk = false; }
+}
+export function hurtPlayer(dmg, dir, kb = 140, o = {}) {
   const p = G.p;
-  if (p.inv > 0 || p.dead || G.god || G.lock && !G.arena) return false;
+  if (typeof o === 'string') o = {};
+  if (p.dead || G.lock && !G.arena) return false;
+  if (!o.unblock && guardFaces(dir) && p.inv <= 0.26) {
+    if (parryNow()) { // 招架: no damage, the attacker reels, time slows, a counter opens
+      staggerFoe(o.e, dir); p.counterT = 0.9; p.inv = Math.max(p.inv, 0.3); p.gMeter = Math.min(100, p.gMeter + 25);
+      G.slow = 0.25; G.slowT = 0.25; G.hitstop = Math.max(G.hitstop, 0.06); G.shake = Math.max(G.shake, 2);
+      spark(p.x + p.face * 10, p.y - 24, '#ffffff', 14, p.face); ev('parry', { e: o.e }); sfx.clang();
+      return 'parry';
+    }
+    if (G.god) return 'block';
+    const chip = Math.max(1, Math.round(dmg * (o.heavy ? 0.4 : 0.18) - def() * 0.2));
+    S.hp = Math.max(1, S.hp - chip); p.gMeter -= dmg * (o.heavy ? 2.4 : 1.3); p.vx = dir * kb * 0.5; G.combatT = 4;
+    popText(p.x, p.y - 44, String(chip), '#b8c8ff'); spark(p.x + p.face * 10, p.y - 24, '#c8d8ff', 6, p.face); sfx.clang();
+    if (p.gMeter <= 0) { p.gMeter = 0; p.broken = 1.4; p.st = 'hurt'; p.t = -0.4; popText(p.x, p.y - 54, '破防', '#ff6050'); ev('guardBreak'); }
+    else ev('block');
+    return 'block';
+  }
+  if (p.inv > 0 || G.god) return false;
   const d = Math.max(1, Math.round(dmg * (0.9 + Math.random() * 0.2) - def() * 0.6));
   S.hp -= d; p.inv = 0.9; G.combatT = 4;
   popText(p.x, p.y - 44, String(d), '#ff5050');
@@ -341,7 +386,6 @@ export function hurtPlayer(dmg, dir, kb = 140, src = '') {
   sfx.hurt();
   if (S.hp <= 0) { S.hp = 0; p.dead = true; p.st = 'dead'; p.t = 0; ev('death'); return true; }
   if (p.st !== 'spin' && p.st !== 'heal') { p.st = 'hurt'; p.t = 0; p.vx = dir * kb; p.vy = p.ground ? -90 : p.vy; p.ground = false; }
-  void src;
   return true;
 }
 
@@ -410,12 +454,13 @@ function updGrunt(e, dt) {
       e.vx = lerp(e.vx, want * e.spd, Math.min(1, dt * 8));
       if (e.ai === 'archer' && adx < 70 && e.cd < 0.5 && !e.air) { e.vy = -170; e.air = true; e.vx = -e.face * 150; e.cd = 1.2; }
       const inRange = e.ai === 'archer' ? adx < 240 && adx > 60 : adx < reach + (beast ? 0 : 4);
-      if (inRange && e.cd <= 0 && !busy && !e.air && Math.abs(p.y - e.y) < 50) { e.st = 'wind'; e.t = 0; e.vx = 0; attackTokens++; }
+      if (inRange && e.cd <= 0 && !busy && !e.air && Math.abs(p.y - e.y) < 50) { e.st = 'wind'; e.t = 0; e.vx = 0; attackTokens++;
+        e.heavyAtk = !!T.elite && Math.random() < 0.3; if (e.heavyAtk) popText(e.x, e.y - 50, '重擊', '#ff8040'); }
       break;
     }
     case 'wind': {
       e.vx = lerp(e.vx, 0, Math.min(1, dt * 10));
-      const wt = beast ? 0.3 : e.ai === 'spear' ? 0.55 : e.ai === 'archer' ? 0.7 : e.ai === 'fast' ? 0.32 : 0.42;
+      const wt = (beast ? 0.3 : e.ai === 'spear' ? 0.55 : e.ai === 'archer' ? 0.7 : e.ai === 'fast' ? 0.32 : 0.42) + (e.heavyAtk ? 0.35 : 0);
       if (e.t > wt) {
         e.st = 'strike'; e.t = 0; e.hitDone = false;
         if (beast) { e.vx = e.face * 250; e.vy = -175; e.air = true; sfx.bark(); }
@@ -432,8 +477,8 @@ function updGrunt(e, dt) {
       else if (e.ai === 'spear') { if (e.t > 0.06 && e.t < 0.2) box = [6, -30, 64, -14]; dur = 0.38; }
       else if (e.ai === 'melee') { if (e.t > 0.08 && e.t < 0.18) box = [4, -36, 44, -6]; dur = 0.3; }
       else dur = 0.25;
-      if (box && !e.hitDone) { const b = boxOf(e.x, e.y, e.face, box); const pb = [p.x - 7, p.y - 38, p.x + 7, p.y]; if (overlap(b, pb)) { if (hurtPlayer(e.atk, e.face)) e.hitDone = true; } }
-      if (e.t > dur && !e.air) { e.st = 'recover'; e.t = 0; e.vx = 0; }
+      if (box && !e.hitDone) { const b = boxOf(e.x, e.y, e.face, box); const pb = [p.x - 7, p.y - 38, p.x + 7, p.y]; if (overlap(b, pb)) { if (hurtPlayer(e.atk * (e.heavyAtk ? 1.8 : 1), e.face, e.heavyAtk ? 260 : 140, { e, heavy: e.heavyAtk })) e.hitDone = true; } }
+      if (e.t > dur && !e.air) { e.st = 'recover'; e.t = 0; e.vx = 0; e.heavyAtk = false; }
       break;
     }
     case 'recover':
@@ -496,6 +541,12 @@ function updBoss(e, dt) {
     // drift to a comfortable distance
     const want = adx > 110 ? e.face : adx < 40 ? -e.face : 0;
     e.vx = lerp(e.vx, want * e.spd * 0.7, Math.min(1, dt * 6));
+    e.ultCd = (e.ultCd ?? 3.5) - dt;
+    if (e.cd <= 0 && e.spec.ults && e.ultCd <= 0 && Math.random() < 0.7) {
+      const pool = e.spec.ults.filter((u) => !u.phase2 || e.phase === 2), u = pool[Math.floor(Math.random() * pool.length)];
+      e.ultCd = (e.phase === 2 ? 5 : 7.5) + Math.random() * 2.5;
+      startUlt(e, u); animBoss(e); return;
+    }
     if (e.cd <= 0) {
       const moves = e.spec.moves, pick = moves[Math.floor(Math.random() * moves.length)];
       const mv = pick === 'summon' && G.enemies.filter((o) => !o.boss && !o.dead).length >= 2 ? 'slash' : pick === 'swords' && e.phase < 2 ? 'qi' : pick;
@@ -506,13 +557,19 @@ function updBoss(e, dt) {
   } else MOVES[e.mv.name](e, dt, e.mv, p, dx, adx);
   animBoss(e);
 }
-const strikeBox = (e, box, mult = 1, kb = 160) => {
+const strikeBox = (e, box, mult = 1, kb = 160, o = {}) => {
   const p = G.p, b = boxOf(e.x, e.y, e.face, box), pb = [p.x - 7, p.y - 38, p.x + 7, p.y];
-  if (overlap(b, pb)) return hurtPlayer(e.atk * mult, e.face, kb);
+  if (overlap(b, pb)) return hurtPlayer(e.atk * mult, e.face, kb, { e, unblock: o.unblock, heavy: o.heavy });
   return false;
 };
 const endMove = (e, cd = 0.9) => { e.mv = null; e.cd = (cd + Math.random() * 0.5) * (e.phase === 2 ? 0.7 : 1); e.vx = 0; };
 const MOVES = {
+  ult(e, dt, m, p) {
+    m.t += dt;
+    if (m.ph === 'tele') { e.vx = 0; e.raise = true; if (m.t > (m.u.tele || 1.0)) { m.ph = 'hit'; m.t = 0; } }
+    else if (m.ph === 'hit') { e.raise = false; if (ULT[m.u.type](e, dt, m, p, m.u)) { m.ph = 'rec'; m.t = 0; e.vx = 0; } }
+    else if (m.t > 0.6) { endMove(e, 1.0); G.ultT = 0; }
+  },
   slash(e, dt, m, p, dx, adx) {
     m.t += dt;
     if (m.ph === 'go') { e.face = dx > 0 ? 1 : -1; e.vx = e.face * e.spd * 1.2; if (adx < 44 || m.t > 1.3) { m.ph = 'wind'; m.t = 0; e.vx = 0; } }
@@ -607,6 +664,95 @@ const MOVES = {
     } else if (m.ph === 'rec' && m.t > 1.0) endMove(e, 1.0);
   },
 };
+
+// ---- ultimates (大招): a telegraph (the boss glows, the move's card appears with how to answer it, markers on the
+// ground), then the move, then a breath. u: { type, name, canon (a sourced name: calligraphy card), tag ('reflect' |
+// 'dodge' | 'guard'), style, col, ... } — see chars.js
+export const ULT_TAG = { reflect: '可反彈', dodge: '不可招架・閃避', guard: '可招架', jump: '不可招架・躍起' };
+export function startUlt(e, u) {
+  const p = G.p;
+  e.face = p.x > e.x ? 1 : -1; e.vx = 0;
+  e.mv = { name: 'ult', u, t: 0, ph: 'tele', n: 0, k: 0, tt: 0 };
+  const tele = u.tele || 1.0, A2 = G.arena, gy = groundAt(e.x);
+  G.ultT = tele + (u.dur || 1.6); G.ultCol = u.col || (e.spec.qi && e.spec.qi.mid) || '#ff4040';
+  ev('move', { boss: true, name: u.name, e, tag: u.tag, plain: !u.canon, ult: true });
+  sfx.gong();
+  // the ground markers of the telegraph
+  if (u.type === 'beam') G.projs.push({ kind: 'tline', owner: 'e', vx: 0, vy: 0, x0: A2.x0, x1: A2.x1, y: gy - (u.high ? 30 : 10), life: tele, col: G.ultCol });
+  if (u.type === 'nova') G.projs.push({ kind: 'circle', owner: 'e', vx: 0, vy: 0, x: e.x, y: gy, r: u.r || 150, life: tele, col: G.ultCol });
+  if (u.type === 'quake') G.projs.push({ kind: 'mark', owner: 'e', vx: 0, vy: 0, x0: A2.x0, x1: A2.x1, y: gy, life: tele, col: G.ultCol, cracks: true });
+  if (u.type === 'rush') G.projs.push({ kind: 'mark', owner: 'e', vx: 0, vy: 0, x0: A2.x0, x1: A2.x1, y: gy, life: tele, col: G.ultCol });
+}
+function ultShot(e, u, x, y, a, sp, o = {}) {
+  G.projs.push({ kind: 'bqi', owner: 'e', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, ang: a, dmg: e.atk * (o.mult || 0.8), life: 2.4, r: 12, seed: Math.random() * 99,
+    style: u.style, glyphs: e.spec.glyphs, q: e.spec.qi || { mid: '#b040ff', light: '#e8c8ff', outer: '#6020c0', dark: '#2a0a4a' }, bind: u.bind, big: o.big || 0, reflectOnly: o.reflectOnly, noBlock: o.noBlock });
+}
+const ULT = {
+  rain(e, dt, m, p, u) { // waves of things falling over the whole arena, one always on the hero
+    m.tt -= dt;
+    if (m.tt <= 0 && m.k < (u.waves || 3)) {
+      m.tt = u.gap || 0.5; m.k++;
+      const A2 = G.arena, n = u.n || 6;
+      for (let i = 0; i < n; i++) {
+        const x = i === 0 ? clamp(p.x + (Math.random() - 0.5) * 10, A2.x0 + 10, A2.x1 - 10) : A2.x0 + 14 + Math.random() * (A2.x1 - A2.x0 - 28);
+        G.projs.push({ kind: 'warn', owner: 'e', x, y: groundAt(x), life: 0.6 + Math.random() * 0.2, style: u.style, then: { kind: 'fsword', owner: 'e', x, y: groundAt(x) - 160, vx: 0, vy: 560, dmg: e.atk * 0.8, life: 1, gy: groundAt(x), style: u.style, seed: Math.random() * 99 } });
+      }
+      sfx.arrow();
+    }
+    return m.k >= (u.waves || 3) && m.tt <= 0;
+  },
+  barrage(e, dt, m, p, u) { // volleys of projectiles fanned at the hero
+    m.tt -= dt;
+    if (m.tt <= 0 && m.k < (u.volleys || 3)) {
+      m.tt = u.gap || 0.4; m.k++;
+      const n = u.n || 5, a0 = Math.atan2((p.y - 22) - (e.y - 26), p.x - e.x);
+      for (let i = 0; i < n; i++) ultShot(e, u, e.x + e.face * 14, e.y - 26, a0 + (i - (n - 1) / 2) * (u.spread || 0.16), u.speed || 240);
+      if (u.style === 'thread' || u.bind) G.projs.slice(-n).forEach((q) => { q.kind = 'dart'; q.col = '#7aff9a'; q.style = 'thread'; q.cuttable = false; });
+      sfx.qi();
+    }
+    return m.k >= (u.volleys || 3) && m.tt <= 0;
+  },
+  giant(e, dt, m, p, u) { // one huge slow blow: only a perfect parry turns it back (or dodge through it)
+    if (!m.k) { m.k = 1; m.tt = 0.9; const a = Math.atan2((p.y - 24) - (e.y - 28), p.x - e.x); for (let i = 0; i < (u.n || 1); i++) ultShot(e, u, e.x + e.face * 18, e.y - 28 + i * 0, a + (i - ((u.n || 1) - 1) / 2) * 0.35, u.speed || 150, { big: 14, mult: 1.8, reflectOnly: true }); G.shake = 4; sfx.qi(); }
+    m.tt -= dt; return m.tt <= 0;
+  },
+  beam(e, dt, m, p, u) { // a beam across the arena: jump over it or dodge through it
+    if (!m.k) { m.k = 1; m.tt = 0.6; const gy = groundAt(e.x); G.projs.push({ kind: 'beam', owner: 'e', vx: 0, vy: 0, x0: G.arena.x0, x1: G.arena.x1, y: gy - (u.high ? 30 : 10), h: u.h || 16, life: 0.5, dmg: e.atk * 1.6, col: G.ultCol, style: u.style }); G.shake = 7; G.flash = 0.5; sfx.thud(); }
+    m.tt -= dt; return m.tt <= 0;
+  },
+  nova(e, dt, m, p, u) { // a wall of force spreading both ways: dodge through it as it passes
+    if (!m.k) { m.k = 1; m.tt = 0.9; G.projs.push({ kind: 'ring', owner: 'e', vx: 0, vy: 0, x: e.x, y: groundAt(e.x), r: 8, vr: u.vr || 220, rmax: u.r || 150, h: 52, life: 2, dmg: e.atk * 1.4, col: G.ultCol, style: u.style }); G.shake = 6; sfx.thud(); }
+    m.tt -= dt; return m.tt <= 0;
+  },
+  quake(e, dt, m, p, u) { // rows of ground waves; jump them (倒行沌波: from the arena's edges inward)
+    m.tt -= dt;
+    if (m.tt <= 0 && m.k < (u.waves || 3)) {
+      m.tt = u.gap || 0.45; m.k++;
+      const A2 = G.arena;
+      const pairs = u.inward ? [[A2.x0 + 12, 1], [A2.x1 - 12, -1]] : [[e.x - 12, -1], [e.x + 12, 1]];
+      for (const [x, d] of pairs) G.projs.push({ kind: 'shock', owner: 'e', x, y: groundAt(x) - 4, vx: d * (u.speed || 230), vy: 0, dmg: e.atk * 0.9, life: 2.6, ground: true, noBlock: true, tall: true, style: u.style });
+      G.shake = 5; sfx.thud();
+    }
+    return m.k >= (u.waves || 3) && m.tt <= 0;
+  },
+  rush(e, dt, m, p, u) { // dashes from edge to edge across the arena; guard it, or parry it to break the move
+    const A2 = G.arena;
+    if (m.sub === undefined) { m.sub = 'set'; m.k = 0; }
+    if (m.sub === 'set') { const left = p.x > (A2.x0 + A2.x1) / 2; e.x = left ? A2.x0 + 16 : A2.x1 - 16; e.y = groundAt(e.x); e.face = left ? 1 : -1; e.alpha = 1; puff(e.x, e.y, '#c8c0d0', 8); m.sub = 'aim'; m.tt = 0.3; m.done = false; sfx.poof(); }
+    else if (m.sub === 'aim') { e.vx = 0; m.tt -= dt; if (m.tt <= 0) { m.sub = 'go'; sfx.dash(); } }
+    else if (m.sub === 'go') {
+      e.vx = e.face * (u.speed || 520);
+      if (m.t % 0.03 < dt) G.fx.push({ k: 'ghost', who: e, x: e.x, y: e.y, face: e.face, anim: 'attack', frame: 3, t: 0, life: 0.3 });
+      if (!m.done) m.done = strikeBox(e, [-10, -38, 34, -2], 1.2, 220);
+      if (e.face > 0 ? e.x > A2.x1 - 18 : e.x < A2.x0 + 18) { e.vx = 0; m.k++; m.sub = m.k >= (u.n || 3) ? 'end' : 'set'; }
+    }
+    return m.sub === 'end';
+  },
+  legion(e, dt, m, p, u) { // 重兵出境: soldiers march in from both edges
+    if (!m.k) { m.k = 1; m.tt = 0.8; const A2 = G.arena; for (const sx of [A2.x0 + 14, A2.x0 + 40, A2.x1 - 14, A2.x1 - 40]) { const a = makeEnemy(u.summon || 'spear', sx, e.ch); a.alert = true; a.summoned = true; a.hp = Math.round(a.hp * 0.55); G.enemies.push(a); puff(sx, groundAt(sx)); } sfx.drum(); }
+    m.tt -= dt; return m.tt <= 0;
+  },
+};
 function animBoss(e) {
   const m = e.mv;
   let anim = 'idle', frame = Math.floor(e.at * 6) % 4;
@@ -616,6 +762,7 @@ function animBoss(e) {
   else if (e.stun > 0) { anim = 'hurt'; frame = 0; }
   else if (m) {
     const n = m.name;
+    if (n === 'ult') { if (m.ph === 'tele') { anim = 'idle'; frame = Math.floor(e.at * 6) % 4; e.raise = true; } else if (m.u.type === 'rush' && m.sub === 'go') { anim = 'attack'; frame = 3; } else { anim = 'attack'; frame = Math.min(5, 2 + Math.floor(m.t * 12)); e.raise = false; } e.anim = anim; e.frame = frame; return; }
     if (m.ph === 'wind') { anim = n === 'leap' || n === 'dash' ? 'crouch' : n === 'summon' || n === 'swords' || n === 'qi' ? 'idle' : 'attack'; frame = anim === 'crouch' ? 1 : anim === 'attack' ? (m.t < 0.15 ? 0 : 1) : Math.floor(e.at * 6) % 4; e.raise = n === 'summon' || n === 'swords' || n === 'qi'; }
     else if (m.ph === 'hit') { e.raise = false; anim = 'attack'; frame = n === 'thrust' || n === 'dash' ? 3 : n === 'spin' ? 2 + (Math.floor(m.t * 14) % 2) : Math.min(5, 2 + Math.floor(m.t * 16)); if (n === 'spin') e.face = Math.floor(m.t * 7) % 2 ? 1 : -1; }
     else if (m.ph === 'air') { anim = n === 'leap' && e.vy > 0 ? 'jatk' : 'jump'; frame = anim === 'jatk' ? 4 : e.vy < -100 ? 1 : 2; }
@@ -632,7 +779,7 @@ function bossDown(e) {
   e.face = G.p.x > e.x ? 1 : -1; e.cutFrame = 0;
   G.hitstop = 0.3; G.slow = 0.3; G.slowT = 0.9; G.flash = 1;
   for (const o of G.enemies) if (!o.boss && !o.dead) { o.dead = true; o.st = 'flee'; o.face = o.x > e.x ? 1 : -1; o.t = 0; }
-  G.projs = G.projs.filter((q) => q.owner !== 'e');
+  G.projs = G.projs.filter((q) => q.owner !== 'e'); G.ultT = 0;
   gainExp(B.exp);
   if (B.gold) { S.gold += B.gold; toast('獲得 ' + B.gold + ' 兩銀子'); }
   sfx.slash();
@@ -640,6 +787,29 @@ function bossDown(e) {
 }
 
 // ---- projectiles
+// an enemy projectile reaches the hero: a perfect parry sends a reflectable one back (反彈); a guard stops a blockable
+// one; reflect-only ones (q.reflectOnly) pass through a plain guard; q.noBlock ones ignore the guard (dodge them)
+const REFLECTABLE = { dart: 1, bqi: 1, arrow: 1, fsword: 1, flask: 1 };
+function projHitsPlayer(q) {
+  const p = G.p, dir = Math.sign(q.vx) || (p.x > q.x ? 1 : -1);
+  const facing = p.st === 'guard' && (q.kind === 'fsword' || p.face === -dir);
+  if (facing && !q.noBlock && REFLECTABLE[q.kind] && parryNow() && p.inv <= 0.26) { reflect(q); return; }
+  if (facing && !q.noBlock && !q.reflectOnly && q.kind !== 'cloud') {
+    const r = hurtPlayer(q.dmg, dir, 100, { heavy: !!q.big });
+    if (r && q.kind !== 'shock' && q.kind !== 'fire') q.dead = true;
+    return;
+  }
+  if (hurtPlayer(q.dmg, dir, q.big ? 220 : 140, { unblock: true })) { if (q.bind) { p.bindT = 1.4; ev('bound'); } if (q.kind !== 'shock' && q.kind !== 'fire') q.dead = true; }
+}
+export function reflect(q) {
+  const p = G.p, tgt = G.boss && !G.boss.dead && G.boss.st !== 'defeated' ? G.boss : G.enemies.filter((e) => !e.dead).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
+  const tx = tgt ? tgt.x : p.x + p.face * 200, ty = tgt ? tgt.y - 24 : q.y, sp = q.big ? 260 : 360, a = Math.atan2(ty - q.y, tx - q.x);
+  if (q.kind === 'fsword' || q.kind === 'flask') q.kind = 'dart';
+  q.owner = 'p'; q.vx = Math.cos(a) * sp; q.vy = Math.sin(a) * sp; q.ang = a; q.g = 0; q.ground = false; q.bind = false;
+  q.hitList = new Set(); q.r = q.big ? 18 : 10; q.dmg = Math.max(q.dmg * 1.6, atk() * (q.big ? 3 : 1.5)); q.life = 1.6; q.reflected = true; q.t = 0;
+  p.inv = Math.max(p.inv, 0.3); p.counterT = 0.6; G.slow = 0.25; G.slowT = 0.22; G.shake = Math.max(G.shake, 2);
+  spark(q.x, q.y, '#ffffff', 12, p.face); sfx.clang(); ev('reflect', { q });
+}
 function updProjs(dt) {
   const p = G.p;
   const add = [];
@@ -658,13 +828,24 @@ function updProjs(dt) {
       for (const e of G.enemies) {
         if (e.dead || e.invis || e.st === 'defeated' || e.st === 'kneel' || e.st === 'leave' || q.hitList.has(e)) continue;
         const hb = hurtBox(e);
-        if (q.x + q.r > hb[0] && q.x - q.r < hb[2] && q.y + q.r > hb[1] && q.y - q.r < hb[3]) { q.hitList.add(e); damageEnemy(e, q.dmg, Math.sign(q.vx) || 1, 120, false); }
+        if (q.x + q.r > hb[0] && q.x - q.r < hb[2] && q.y + q.r > hb[1] && q.y - q.r < hb[3]) { q.hitList.add(e); damageEnemy(e, q.dmg, Math.sign(q.vx) || 1, q.reflected ? 200 : 120, !!q.reflected); if (q.reflected && !q.big) q.dead = true; }
       }
     } else {
       const pb = [p.x - 7, p.y - 38, p.x + 7, p.y];
       if (q.kind === 'cloud') { q.tick -= dt; if (q.tick <= 0 && Math.abs(p.x - q.x) < 30 && p.y > q.y - 40) { q.tick = 0.5; hurtPlayer(q.dmg, 0, 0); } continue; }
-      const r = q.kind === 'fire' ? 10 : q.kind === 'bqi' ? 10 : q.kind === 'shock' ? 7 : q.kind === 'fsword' ? 5 : 3;
-      if (q.x + r > pb[0] && q.x - r < pb[2] && q.y + r > pb[1] && q.y - r < pb[3]) { if (hurtPlayer(q.dmg, Math.sign(q.vx) || (p.x > q.x ? 1 : -1))) { if (q.bind) { p.bindT = 1.4; ev('bound'); } if (q.kind !== 'shock' && q.kind !== 'fire') q.dead = true; } }
+      if (q.kind === 'tline' || q.kind === 'circle' || q.kind === 'mark') continue;   // telegraph markers
+      if (q.kind === 'beam') { // a beam across the arena at one height: jump over it or dodge through it
+        if (!q.hitDone && q.t > 0.05 && p.y > q.y - q.h / 2 && p.y - 38 < q.y + q.h / 2 && p.x > q.x0 && p.x < q.x1) { if (hurtPlayer(q.dmg, p.x > G.boss?.x ? 1 : -1, 220, { unblock: true })) q.hitDone = true; }
+        continue;
+      }
+      if (q.kind === 'ring') { // a wall of force spreading both ways from the boss
+        q.r = Math.min(q.rmax, q.r + q.vr * dt); if (q.r >= q.rmax) q.dead = true;
+        const d = Math.abs(p.x - q.x);
+        if (!q.hitDone && Math.abs(d - q.r) < 9 && p.y > q.y - q.h) { if (hurtPlayer(q.dmg, p.x > q.x ? 1 : -1, 240, { unblock: true })) q.hitDone = true; }
+        continue;
+      }
+      const r = (q.big || 0) + (q.kind === 'fire' ? 10 : q.kind === 'bqi' ? 10 : q.kind === 'shock' ? 7 : q.kind === 'fsword' ? 5 : 3);
+      if (q.x + r > pb[0] && q.x - r < pb[2] && q.y + r > pb[1] && q.y - r < pb[3]) projHitsPlayer(q);
     }
   }
   G.projs = G.projs.filter((q) => !q.dead).concat(add);
@@ -745,7 +926,7 @@ function findPrompt() {
 
 // ---- one step
 export function step(dt) {
-  G.time += dt; S.time += dt;
+  G.time += dt; S.time += dt; G.ultT = Math.max(0, (G.ultT || 0) - dt);
   if (G.hitstop > 0) { G.hitstop -= dt; return; }
   if (G.slowT > 0) { G.slowT -= dt; if (G.slowT <= 0) G.slow = 1; }
   const sdt = dt * G.slow;

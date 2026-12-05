@@ -10,7 +10,7 @@ let fail = null;
 const st = () => ev(() => window.__jh.state());
 await ev((h) => { localStorage.clear(); const J = window.__jh; J.newGame(h); J.talkThrough(); J.god(true); }, hero);
 const order = ['baisha', 'r1', 'qingshi', 'r2', 'liuhe', 'r3', 'wupeng', 'r4', 'luoyan', 'r5', 'hanmei', 'r6', 'tianjing', 'r7', 'heifeng'];
-const TALK = { baisha: ['lin', 'alian'], qingshi: ['shiDaniang', 'laoZheng', 'herbGran'], liuhe: ['zhao', 'peddler'], wupeng: ['xiaocui'], luoyan: ['hanLie', 'oldSoldier', 'huShang'], hanmei: ['hunterGirl', 'villager6'], tianjing: ['gu', 'riddle'] };
+const TALK = { baisha: ['lin', 'ahai', 'alian'], qingshi: ['shiDaniang', 'laoZheng', 'herbGran'], liuhe: ['zhao', 'peddler'], wupeng: ['xiaocui'], luoyan: ['hanLie', 'oldSoldier', 'huShang'], hanmei: ['hunterGirl', 'villager6'], tianjing: ['gu', 'riddle'] };
 const t0 = Date.now();
 for (let i = 0; i < order.length; i++) {
   const id = order[i];
@@ -50,6 +50,7 @@ for (let i = 0; i < order.length; i++) {
 const fin = await st();
 const quests = fin.quests;
 log('quests:', JSON.stringify(quests));
+log('guard:', JSON.stringify(await ev(() => { const s = window.__jh.G.stats; return { parry: s.parry || 0, reflect: s.reflect || 0, block: s.block || 0, moveCards: s.move || 0 }; })));
 if (!fail && fin.mode !== 'ending') fail = 'did not reach the ending (mode ' + fin.mode + ', map ' + fin.map + ')';
 if (!fail && !fin.flags.cleared) {
   // the ending's credits: run until the save says cleared

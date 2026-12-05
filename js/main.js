@@ -5,7 +5,7 @@ if (document.fonts) for (const w of [400, 700]) document.fonts.load(`${w} 16px J
 import { held, hit, pollPad, bindPointer, endFrame, simHold, simPress, touch } from './input.js';
 import * as AU from './audio.js';
 import { loadArt } from './art.js';
-import { G, S, setSave, newSave, loadMap, step, persist, loadSaved, toast, startArena, endArena, makeEnemy, maxHp, maxQi, popText, damageEnemy, gainExp, SAVE_KEY, spawnQuestItems } from './game.js';
+import { G, S, setSave, newSave, loadMap, step, persist, loadSaved, toast, startArena, endArena, makeEnemy, maxHp, maxQi, popText, damageEnemy, gainExp, SAVE_KEY, spawnQuestItems, startUlt } from './game.js';
 import { renderWorld, headCut, charOf, drawHuman } from './render.js';
 import { GRUNTS, NPC_CHARS, bossSpec } from './chars.js';
 import { MAPS, THEMES } from './world.js';
@@ -41,7 +41,7 @@ function newGame() {
     G.demo = false; UI.mode = 'play';
     loadMap('baisha', 'start');
     AU.music('prologue');
-    runScript(prologue(), {}, () => { AU.music(MAPS.baisha.music); toast(touch.on ? '左搖桿移動・攻 跳 閃 氣・靠近人時按「談」' : '←→ 移動　K 跳　J 攻擊　L 閃身　I ' + techName('qi') + '　E/↑ 交談', 6); });
+    runScript(prologue(), {}, () => { AU.music(MAPS.baisha.music); toast(touch.on ? '左搖桿移動・攻 跳 閃 氣 架・靠近人時按「談」' : '←→ 移動　K 跳　J 攻擊　L 閃身　I ' + techName('qi') + '　O 招架　E/↑ 交談', 6); });
   });
 }
 function continueGame() {
@@ -87,8 +87,12 @@ function handleEvents() {
         break;
       }
       case 'bossPhase': AU.sfx.drum(0.7); G.flash = 0.5; if (BOSSES[e.e.type].unmask) { const L = unmaskLine(e.e.type); if (L) showCols(L, e.e.title + '・' + e.e.name); } break;
-      case 'move': if (e.boss) showMove(e.name, { boss: true, seal: e.e && e.e.spec.seal }); else showMove(techName(e.id), { seal: HEROES[S.hero].seal, col: HEROES[S.hero].qi.flash }); break;
+      case 'move': if (e.boss) showMove(e.name, { boss: true, seal: e.plain ? null : e.e && e.e.spec.seal, tag: e.tag, plain: e.plain, ult: e.ult }); else showMove(techName(e.id), { seal: HEROES[S.hero].seal, col: HEROES[S.hero].qi.flash }); break;
       case 'bound': toast('被散元線纏住了！', 1.4); break;
+      case 'parry': showMove('招架', { seal: HEROES[S.hero].seal, col: '#ffffff' }); G.fx.push(ricochet(G.p.x + G.p.face * 12, G.p.y - 26, G.p.face)); AU.sfx.drum(0.5); break;
+      case 'reflect': showMove('反彈', { seal: HEROES[S.hero].seal, col: '#8ad0ff' }); G.fx.push(ricochet(G.p.x + G.p.face * 12, G.p.y - 26, G.p.face)); AU.sfx.drum(0.5); break;
+      case 'counter': popText(G.p.x + G.p.face * 20, G.p.y - 58, '反擊', '#ffffff'); break;
+      case 'guardBreak': toast('架勢被破！', 1.2); break;
       case 'bossDown': bossDown(e.e); break;
       case 'tagKill': {
         if (e.tag === 'thugs' && !G.enemies.some((o) => o.tag === 'thugs' && !o.dead)) { S.flags.thugs_done = true; toast('地痞們抱頭鼠竄'); }
@@ -99,7 +103,7 @@ function handleEvents() {
       case 'questItem': {
         if (e.id === 'lingzhi') { const [k, n] = questProgress('herb'); toast('採到靈芝　' + k + '/' + n); }
         if (e.id === 'banner') toast('找到了殘破的軍旗');
-        if (e.id === 'basket') { S.keyItems.basket = true; toast('找到了阿蓮的魚簍'); }
+        if (e.id === 'basket') { S.keyItems.basket = true; toast('找到了顧馡雲的竹簍'); }
         break;
       }
       case 'levelUp': toast('功力精進！等級 ' + e.lv, 2.4); popText(G.p.x, G.p.y - 56, '升級', '#ffe060'); break;
@@ -150,6 +154,20 @@ function startEnding() {
   });
 }
 
+// a parry's flourish: the hero's characters (兩卷書: words from his scroll) or sparks of his qi ricocheting off the guard
+function ricochet(x0, y0, face) {
+  const C = HEROES[S.hero], gl = C.glyphs || null, q = C.qi, bits = [];
+  for (let i = 0; i < 7; i++) bits.push({ a: -Math.PI / 2 + (Math.random() - 0.5) * 2.2 + (face > 0 ? 0.6 : -0.6), sp: 70 + Math.random() * 80, ch: gl ? gl[Math.floor(Math.random() * gl.length)] : null });
+  return { k: 'custom', t: 0, life: 0.7, draw(g, cam, t) {
+    for (const b of bits) {
+      const x = x0 + Math.cos(b.a) * b.sp * t, y = y0 + Math.sin(b.a) * b.sp * t + 120 * t * t, k = 1 - t / 0.7;
+      if (b.ch) G.wtexts.push({ text: b.ch, x, y, size: 9, col: q.flash || '#ffffff' });
+      else { g.globalAlpha = k; g.fillStyle = q.light; g.fillRect(Math.round(x - cam), Math.round(y), 2, 2); g.globalAlpha = 1; }
+    }
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0, 1 - t * 4); g.fillStyle = '#ffffff'; g.fillRect(Math.round(x0 - cam - 8), Math.round(y0 - 14), 16, 28); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  } };
+}
+
 // ---- talking to people, doors
 function interact() {
   const pr = G.prompt; if (!pr) return;
@@ -182,7 +200,7 @@ function tick(dt) {
   else UI.fade = Math.max(0, UI.fade - dt / 0.3);
   const worldRuns = overlayInput(dt) && UI.fadeTo !== 1;
   let stepped = 0;
-  if (UI.mode === 'play' && worldRuns) {
+  if (UI.mode === 'play' && worldRuns && !window.__jhFreeze) {   // (tests may freeze the live loop and step by hand)
     if (hit.menu) openMenu(0);
     else if (hit.map) openMenu(4);
     else if ((hit.talk || hit.up) && G.prompt && G.p.st === 'normal' && !G.lock) interact();
@@ -273,14 +291,22 @@ window.__jh = {
         if (i % 50 === 25 && S.qi > 40) simPress('qi');
       } else if (!G.arena) hold.right = true;
       if (!G.god && S.hp < maxHp() * 0.35 && S.items.med > 0 && i % 20 === 0) simPress('med');
+      // guard when a blow or a projectile is coming (it presses just as the threat starts, so some of these are parries)
+      const threat = G.enemies.some((e) => !e.dead && Math.abs(e.x - p.x) < 80 && (e.st === 'wind' || (e.mv && (e.mv.ph === 'wind' || (e.mv.name === 'ult' && e.mv.u.tag === 'guard')))))
+        || G.projs.some((q) => q.owner === 'e' && !q.noBlock && Math.abs(q.x - p.x) < 46 && Math.sign(p.x - q.x) === Math.sign(q.vx));
+      if (threat && !this.gT && p.ground && i % 2 === 0) { this.gT = 14; simHold('guard', true); }
+      if (this.gT) { this.gT--; if (!this.gT) simHold('guard', false); }
+      else if (G.p.st === 'guard') simHold('guard', false);
       for (const k of ['left', 'right']) simHold(k, !!hold[k]);
       this.step(1);
       const st2 = (this.stats = this.stats || {}); const k = G.mapId; st2[k] = st2[k] || { minHp: 1, arenaT: 0, meds: 0 }; st2[k].minHp = Math.min(st2[k].minHp, S.hp / maxHp()); if (G.arena) st2[k].arenaT += DT;
       if (G.mapId !== start) break;
     }
-    simHold('left', false); simHold('right', false);
+    simHold('left', false); simHold('right', false); simHold('guard', false); this.gT = 0;
     return this.state();
   },
+  spawn(type, x) { const e = makeEnemy(type, x, G.map.ch); e.alert = true; G.enemies.push(e); return e; },
+  ult(i) { const b = G.boss; if (!b || !b.spec.ults) return null; const u = b.spec.ults[i % b.spec.ults.length]; startUlt(b, u); handleEvents(); return u.name; },
   hurtBoss(f = 0.99) { if (G.boss) damageEnemy(G.boss, G.boss.maxHp * f + 999 * (f >= 1), 1, 0, false); handleEvents(); },
   killAll() { for (const e of G.enemies) if (!e.dead && !e.boss) damageEnemy(e, 99999, 1, 0, false); handleEvents(); },
   render() { render(0); },

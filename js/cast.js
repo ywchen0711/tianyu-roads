@@ -346,6 +346,11 @@ const ACC = {
     R(g, x + s, y + 8, 2, 1, M); R(g, x + s, y + 9, 1, 1, M); dots(g, x, y, [[-1, 4], [0, 6], [1, 7], [3, 2], [1, 3]], D);
     rows(g, x, y, [[-1, 3, 4]], M);   // the white brow
   } },
+  sleepy: { layer: 'head', face: true, draw(g, x, y, o) { R(g, x - 1, y, 3, 1, o.c); } },   // eyes half shut
+  pipe: { layer: 'head', face: true, draw(g, x, y, o, a, sil) { // a long pipe, flower smoke curling up
+    const [wood, smoke] = o.c; for (let i = 0; i < 6; i++) px(g, x + 2 + i, y + 3 + Math.floor(i / 3), wood); R(g, x + 7, y + 2, 2, 2, wood);
+    if (!sil) for (let i = 0; i < 4; i++) { const k = ((a * 0.8 + i / 4) % 1); g.globalAlpha = 0.7 * (1 - k); px(g, x + 8 + Math.sin(a * 2 + i) * 2, y + 1 - k * 10, i % 2 ? smoke : '#ffffff'); } g.globalAlpha = 1;
+  } },
   // ---- for the 天宇 cast
   scrollback: { layer: 'back', draw(g, x, y, o) { // 天地二書卷: two scrolls crossed on his back, their knobs over the shoulders
     const [P, E, K, L] = o.c;
