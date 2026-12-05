@@ -1,0 +1,23 @@
+// Load the published site, start a game, check for console errors and that art and music are served.
+import { createRequire } from 'module';
+const require = createRequire('C:/WulinBricks/package.json');
+const puppeteer = require('puppeteer-core');
+const URL = process.argv[2] || 'https://ywchen0711.github.io/tianyu-roads/';
+const browser = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: 'new', args: ['--mute-audio'] });
+const page = await browser.newPage();
+await page.setViewport({ width: 1280, height: 720 });
+const errors = [], failed = [];
+page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+page.on('pageerror', (e) => errors.push(e.message));
+page.on('requestfailed', (r) => failed.push(r.url()));
+page.on('response', (r) => { if (r.status() >= 400) failed.push(r.status() + ' ' + r.url()); });
+await page.goto(URL, { waitUntil: 'networkidle2', timeout: 60000 });
+await page.waitForFunction(() => window.__jh && window.__jh.ready(), { timeout: 60000 });
+await page.keyboard.press('Enter');
+await new Promise((r) => setTimeout(r, 2500));
+const st = await page.evaluate(() => window.__jh.state());
+const music = await page.evaluate(async () => { const r = await fetch('assets/music/fishing.mp3', { method: 'HEAD' }); return r.status + ' ' + r.headers.get('content-length'); });
+await page.screenshot({ path: 'shots/live.png' });
+console.log('live:', URL, 'mode', st.mode, 'map', st.map, 'music', music);
+console.log('failed requests:', failed.length ? failed : 'none', 'errors:', errors.length ? errors : 'none');
+await browser.close();

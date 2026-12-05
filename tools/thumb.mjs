@@ -1,0 +1,21 @@
+// The 960x540 thumbnail: 兩卷書 against 藍霞 on the lantern night at 梵天宮, a 紅雲一氣 in flight, the title.
+import { launch, ROOT } from './lib.mjs';
+import { execFileSync } from 'child_process';
+const T = await launch({ w: 1920, h: 1080 });
+const { ev, page } = T;
+await ev(() => { localStorage.clear(); const J = window.__jh; J.newGame(0); J.talkThrough(); J.god(true); J.level(10); J.S.flags.gu_talked = true; J.tp('tianjing', 1620); J.G.map.arena = { ...J.G.map.arena, boss: 'lanxia' };
+  J.step(5); J.arena(); J.step(150); J.talkThrough(); const b = J.G.boss; b.mv = null; b.cd = 9;
+  J.G.enemies.filter((e) => !e.boss).forEach((e) => { e.gone = true; }); J.step(1);
+  J.UI.cols = null; J.UI.thumb = true; J.G.toasts.length = 0; J.G.texts.length = 0; });
+await T.wait(200);
+await ev(() => { const J = window.__jh, G = J.G; G.hitstop = 1e9; G.cam = 1690; G.time = 4.0;
+  G.p.st = 'qi'; G.p.anim = 'attack'; G.p.frame = 3; G.p.x = 1800; G.p.y = 184; G.p.face = 1; G.p.inv = 0;
+  const b = G.boss; b.anim = 'idle'; b.frame = 0; b.raise = true; b.x = 1935; b.y = 184; b.face = -1; b.mv = { name: 'qi', ph: 'wind', t: 0.2 }; b.flash = 0; G.p.fired = true; G.fx.length = 0;
+  const C = J.S && window.__jh; void C;
+  const q = { dark: '#6a0010', mid: '#ff3a2a', outer: '#e0141e', light: '#ffd0a0', ink: '#1a0a08' };
+  G.projs.length = 0; G.projs.push({ kind: 'qi', owner: 'p', x: 1866, y: G.p.y - 26, vx: 330, vy: 0, ang: 0, dmg: 0, life: 1, r: 13, hitList: new Set(), q, style: 'script', glyphs: '兩卷書', seed: 1, t: 0.3 });
+  J.render(); });
+await page.screenshot({ path: ROOT + '/shots/thumb_full.png' });
+execFileSync('python', ['-c', `from PIL import Image; im=Image.open(r'${ROOT}/shots/thumb_full.png').convert('RGB').resize((960,540), Image.LANCZOS); im.save(r'${ROOT}/thumb.jpg', quality=90)`]);
+console.log('errors:', T.errors.length ? T.errors : 'none');
+await T.browser.close();
