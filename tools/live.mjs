@@ -18,7 +18,7 @@ await new Promise((r) => setTimeout(r, 2500));
 const st = await page.evaluate(() => window.__jh.state());
 const music = await page.evaluate(async () => { const r = await fetch('assets/music/fishing.mp3', { method: 'HEAD' }); return r.status + ' ' + r.headers.get('content-length'); });
 await page.screenshot({ path: 'shots/live.png' });
-const ver = await page.evaluate(() => ({ ult: typeof window.__jh.ult === 'function', lin: (window.__jh.G.npcs.find((n) => n.id === 'lin') || {}).name }));
+const ver = await page.evaluate(() => ({ ult: typeof window.__jh.ult === 'function', lin: (window.__jh.G.npcs.find((n) => n.id === 'lin') || {}).name, linLook: (window.__jh.G.npcs.find((n) => n.id === 'lin') || {}).hero || 'npc sheet', v: (document.querySelector('script[type=module]') || {}).src }));
 console.log('version check:', JSON.stringify(ver));
 console.log('live:', URL, 'mode', st.mode, 'map', st.map, 'music', music);
 console.log('failed requests:', failed.length ? failed : 'none', 'errors:', errors.length ? errors : 'none');
