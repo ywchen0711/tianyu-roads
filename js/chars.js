@@ -183,3 +183,47 @@ export const NPC_CHARS = {
   npc_zang: { name: '藏神秘', noseFix: true, unarmed: true, pal: { hair: HAIR.brown, skin: SKINS.warm, cloak: ['#8a5ab0', '#5a2a7a', '#3a1458'], metal: ['#ffd040', '#2a8a5a', '#c84a2a', '#3a6ac8'], leather: ['#3a2a14', '#3a2a14'], cloth: ['#1a1410', '#2a6a4a', '#e0c040'], eye: '#ffe080' },
     acc: [['hood', { c: ['#a06ad0', '#5a2a7a', '#2a0e48'] }], ['veil', { c: '#1a1424' }], ['collar', { c: ['#ffd040', '#2a8a5a'] }]] },
 };
+
+// ---- each townsman's build and stance (render.js drawFolk). h: feet to chin (the heroes' is 30), sw: half the shoulders,
+// belly, stoop, short (短打 instead of a long robe), stance (the idle pose and its loop), salute (抱拳 when the hero is near)
+const BODIES = {
+  f_yinhe: { h: 26, sw: 5, stoop: 3, stance: 'cane' },                      // an old diplomat, bent over his cane
+  f_gu: { h: 17, sw: 3, stance: 'fidget', short: true },                   // a girl, bouncing with her wooden sword
+  npc_wangling: { h: 31, sw: 4, stance: 'hilt', salute: true },            // thin old swordsman, hand on his old sword
+  npc_qian: { h: 29, sw: 6, belly: 3, stance: 'pipe' },                    // the idler, puffing his flower pipe
+  f_yu: { h: 28, sw: 4, stance: 'clasp' },
+  f_changsheng: { h: 33, sw: 5, stance: 'hold', short: true },             // a tall hunter with his bow
+  npc_quan: { h: 24, sw: 4, stoop: 3, stance: 'cane' },                    // shrunken with age
+  f_siya: { h: 28, sw: 4, stance: 'clasp' },
+  f_yun: { h: 30, sw: 5, belly: 2, stance: 'wipe' },                       // innkeeper wiping a table
+  f_atu: { h: 26, sw: 6, belly: 1, stance: 'fidget', short: true },        // short and stout, childlike
+  npc_zhao: { h: 31, sw: 6, stance: 'hilt', salute: true },                // the constable, hand on his 刀
+  f_moyan: { h: 28, sw: 4, stoop: 1, stance: 'behind' },                   // a bony doctor, hands behind his back
+  npc_ran: { h: 29, sw: 4, stance: 'still' },                              // blind, head tilted to listen
+  npc_dojo: { h: 33, sw: 5, stance: 'hilt', salute: true },                // tall young swordsman
+  f_hanlong: { h: 34, sw: 8, belly: 1, stance: 'hammer', short: true },    // the big lug at the anvil
+  f_huarong: { h: 27, sw: 4, stance: 'clasp' },
+  f_guanjiu: { h: 28, sw: 7, belly: 4, stance: 'abacus' },                 // round innkeeper counting
+  f_qiannian: { h: 30, sw: 4, stance: 'pole' },                            // the boatwoman with her pole
+  f_du: { h: 31, sw: 4, stance: 'fan' },                                   // thin scholar fanning (吟詩搖扇)
+  f_nangong: { h: 30, sw: 4, stoop: 1, stance: 'cane' },                   // the watchman's stick
+  npc_zhou: { h: 30, sw: 6, belly: 2, stance: 'behind' },                  // the magistrate, hands behind his back
+  f_yangsheng: { h: 29, sw: 6, belly: 3, stance: 'wipe' },
+  f_dong: { h: 28, sw: 8, belly: 5, stance: 'abacus' },                    // the fat merchant and his abacus
+  npc_vet: { h: 31, sw: 6, stance: 'hold', short: true },                  // veteran with his spear
+  npc_han: { h: 33, sw: 6, stance: 'fold', salute: true },                 // arms folded at the pass
+  f_yihaohan: { h: 32, sw: 7, stance: 'hammer', short: true },
+  f_laozhu: { h: 25, sw: 4, stoop: 3, stance: 'cane' },                    // the old servant on his cane
+  npc_tianzhen: { h: 18, sw: 3, stance: 'fidget', short: true, seed: 2 },  // a boy with a sickle too big for him
+  f_wanyue: { h: 31, sw: 5, stance: 'hold', short: true },
+  f_meng: { h: 29, sw: 4, stance: 'pray' },                                // 紅雲's wife, praying with her beads
+  npc_monk: { h: 30, sw: 6, belly: 2, stance: 'pray' },                    // the monk at prayer
+  f_huasha: { h: 28, sw: 5, stance: 'clasp' },
+  f_luoque: { h: 29, sw: 4, stoop: 1, stance: 'hold' },                    // the fortune teller with his fly-whisk
+  f_shuang: { h: 30, sw: 4, stance: 'fan' },
+  f_xiaoxing: { h: 19, sw: 3, stance: 'fidget', short: true, seed: 4 },    // 小星, a boy who will not stand still
+  f_yizhimei: { h: 31, sw: 6, stance: 'hammer', short: true },
+  f_feiyun: { h: 28, sw: 4, stance: 'wipe' },
+  npc_zang: { h: 30, sw: 6, stance: 'sway' },                              // swaying in his cloak
+};
+for (const k in BODIES) NPC_CHARS[k].build = BODIES[k];   // (not .body: buildChar uses that name for the headless sprite)

@@ -6,7 +6,7 @@ import { G, S, maxHp, maxQi, atk, def, expNext, useItem, persist, heroChar, TOWN
 import { MAPS, MAP_POS } from './world.js';
 import { HEROES } from './cast.js';
 import { NPC_CHARS, bossSpec } from './chars.js';
-import { portraitOf, npcPortrait, drawHuman, charOf, heroC } from './render.js';
+import { portraitOf, npcPortrait, drawHuman, charOf, heroC, folkTop } from './render.js';
 import { ITEMS, KEY_ITEMS, TECHS, techName, techDesc, QUESTS, questProgress, objective, SHOPS, SMITH, swordPrice, armorPrice, SWORD_NAMES, ARMOR_NAMES } from './story.js';
 import { sfx, isMuted, setMuted } from './audio.js';
 import { canvas } from './util.js';
@@ -92,9 +92,9 @@ function drawNumbers() {
   }
   // names of the folk nearby, and the prompt
   const p = G.p;
-  for (const n of G.npcs) if (!n.hidden && (Math.abs(n.x - p.x) < 60 || window.__jhAllNames)) text(n.name, wx(n.x), wy(n.y - 52), fs(5.5, 11), '#f4e4c0', { align: 'center', kai: true });
+  for (const n of G.npcs) if (!n.hidden && (Math.abs(n.x - p.x) < 60 || window.__jhAllNames)) text(n.name, wx(n.x), wy(n.y - (n.hero && NPC_CHARS[n.hero] ? folkTop(NPC_CHARS[n.hero]) : 52)), fs(5.5, 11), '#f4e4c0', { align: 'center', kai: true });
   if (G.prompt && UI.mode === 'play' && !UI.dlg) {
-    const r = G.prompt.ref, x = wx(G.prompt.kind === 'npc' ? r.x : r.x + r.doorX), y = wy((G.prompt.kind === 'npc' ? r.y : p.y) - 62) + Math.sin(G.time * 5) * u(1);
+    const r = G.prompt.ref, x = wx(G.prompt.kind === 'npc' ? r.x : r.x + r.doorX), y = wy(G.prompt.kind === 'npc' ? r.y - (r.hero && NPC_CHARS[r.hero] ? folkTop(NPC_CHARS[r.hero]) : 52) - 10 : p.y - 62) + Math.sin(G.time * 5) * u(1);
     const key = touch.on ? '談' : lastDevice === 'pad' ? 'RB' : '↑/E';
     const label = key + '  ' + G.prompt.label, size = fs(6, 12);
     V.font = F(size, 700, KAI); const w = V.measureText(label).width + size;

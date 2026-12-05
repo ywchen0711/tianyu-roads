@@ -200,10 +200,104 @@ function drawBow(g, fx, fy, drawn) {
   pline(g, fx + 3 - 3, fy - 9, fx + (drawn ? -4 : 0), fy, '#d8d0c0'); pline(g, fx + (drawn ? -4 : 0), fy, fx, fy + 9, '#d8d0c0');
   if (drawn) for (let i = -6; i < 12; i++) px(g, fx + i, fy, i > 9 ? '#d0d8e0' : '#8a6a4a');
 }
+// ---- townsfolk bodies, drawn in code (C.build): height, shoulders, belly, stoop, a long robe or 短打, and a stance with
+// its own idle loop. The head is the character's own head pixels (so hats, hair and faces attach as on the heroes);
+// the body below it is drawn in whole pixels from the palette. Facing right; mirrored by the caller.
+// build: { h: feet to chin, sw: half the shoulders, belly, stoop (head and shoulders forward), short (短打), stance, salute }
+const OUT = '#140c10';
+export function folkTop(spec) { return spec.build ? spec.build.h + 14 : 52; }
+function limb(g, x0, y0, x1, y1, w, col, edge) { // a sleeve: a thick pixel line with an outline
+  const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0)));
+  for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n), y = lerp(y0, y1, i / n); R(g, x - w / 2 - 1, y - w / 2 - 1, w + 2, w + 2, edge); }
+  for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n), y = lerp(y0, y1, i / n); R(g, x - w / 2, y - w / 2, w, w, col); }
+}
+function hand(g, x, y, sk) { R(g, x - 1, y - 1, 3, 3, OUT); R(g, x - 1, y - 1, 2, 2, sk[1]); px(g, x - 1, y - 1, sk[0]); }
+function drawFolk(g, C, f, t, o) {
+  const b = C.build, P = C.pal, robe = P.cloak, under = P.cloth, sk = P.skin, belt = P.leather[0];
+  const trim = (C.acc.find((a) => a[0] === 'collar') || [0, { c: [robe[0], belt] }])[1].c;
+  const salute = b.salute && o.near, stance = salute ? 'salute' : b.stance;
+  // the idle loop
+  const breathe = Math.round(Math.sin(t * 2.2 + (b.seed || 0)) * 0.6);
+  const bounce = stance === 'fidget' ? -Math.round(Math.abs(Math.sin(t * 5 + (b.seed || 0))) * 2) : 0;
+  const sway = stance === 'sway' ? Math.round(Math.sin(t * 1.3) * 1.2) : 0;
+  const stoop = (b.stoop || 0) + (salute ? 2 : 0);
+  const H = b.h, cx = AX + sway, foot = AY + bounce, neck = foot - H + breathe + (salute ? 1 : 0);
+  const sw = b.sw, belly = b.belly || 0, waist = neck + Math.round(H * (b.short ? 0.48 : 0.42));
+  const top = (y) => clamp((y - neck) / Math.max(1, waist - neck)), lean = (y) => Math.round(stoop * (1 - top(y)) * (y < waist ? 1 : 0));
+  // the half-widths of the robe at each row: shoulders, torso, a belly in front, the skirt flaring to the hem
+  const rowsOf = [];
+  for (let y = neck + 1; y <= foot - 1; y++) {
+    const k = top(y);
+    let back = y < neck + 3 ? sw - (neck + 3 - y) : y <= waist ? Math.round(lerp(sw, sw - 1 + Math.round(belly * 0.4), k)) : Math.round(lerp(sw - 1 + Math.round(belly * 0.4), sw + (b.short ? 0 : 1), (y - waist) / Math.max(1, foot - waist)));
+    let front = back;
+    if (belly && y > neck + 3) { const d = Math.abs(y - (waist - 1)), r = Math.round(H * 0.28); if (d < r) front += Math.round(belly * Math.sqrt(1 - (d / r) * (d / r))); }
+    if (b.short && y > waist + 3) { rowsOf.push(null); continue; }
+    rowsOf.push([y, cx + lean(y) - back, cx + lean(y) + front]);
+  }
+  const hx = cx + 1 + stoop, ey = neck - 4;
+  // what is behind the body: the back sleeve, long hair, a basket
+  drawAcc(g, C, 'back', hx - Math.max(0, sw - 5), ey, t, false);
+  // legs and feet (短打: trousers with leg wraps; robes: only the shoes show)
+  if (b.short) {
+    const ly = waist + 3;
+    for (const lx of [cx - 3, cx + 1]) { R(g, lx - 1, ly, 4, foot - ly, OUT); R(g, lx, ly, 2, foot - ly - 1, under[1]); for (let y = foot - 6; y < foot - 1; y += 2) R(g, lx, y, 2, 1, under[2]); }
+  }
+  R(g, cx - 4, foot - 1, 4, 1, OUT); R(g, cx + 1, foot - 1, 4, 1, OUT);
+  // the robe: outline, body, shading on the back, light on the front edge
+  for (const r of rowsOf) if (r) R(g, r[1] - 1, r[0], r[2] - r[1] + 3, 1, OUT);
+  R(g, cx + lean(neck + 1) - sw + 1, neck, sw * 2 - 1, 1, OUT);
+  for (const r of rowsOf) if (r) { const [y, x0, x1] = r; R(g, x0, y, x1 - x0 + 1, 1, robe[1]); R(g, x0, y, 2, 1, robe[2]); px(g, x1, y, robe[0]); }
+  // a hump on a stooped back
+  if (stoop >= 2) for (let i = 0; i < 4; i++) R(g, cx - sw - 1 + i * 0 + lean(neck + 2 + i) - (i < 2 ? 1 : 0), neck + 2 + i, 2, 1, robe[2]);
+  // the under-robe showing at the hem, the hem's trim
+  const last = rowsOf.filter(Boolean).pop();
+  if (last && !b.short) { R(g, last[1], last[0] - 1, last[2] - last[1] + 1, 1, trim[0]); R(g, cx - 1, last[0] - 4, 3, 4, under[1]); }
+  // 交領: the crossed collar, left over right; the sash
+  for (let i = 0; i < 6; i++) px(g, hx - 3 + i, neck + 1 + i, trim[0]);
+  for (let i = 0; i < 3; i++) px(g, hx + 2 - i, neck + 1 + i, trim[0]);
+  R(g, cx + lean(waist) - sw + 1, waist, sw * 2 - 1 + belly, 2, trim[1] || belt); R(g, cx + lean(waist) - sw + 1, waist + 2, 1, 3, trim[1] || belt);
+  // an apron, beads
+  const ap = C.acc.find((a) => a[0] === 'apron'); if (ap) { const [M, D] = ap[1].c; R(g, cx + 1, waist + 2, sw + belly, foot - waist - 5, M); R(g, cx + 1, waist + 2, sw + belly, 1, D); }
+  const bd = C.acc.find((a) => a[0] === 'beads');
+  // the arms for the stance
+  const sF = [cx + lean(neck + 2) + sw - 1, neck + 3], sB = [cx + lean(neck + 2) - sw + 2, neck + 3], sl = robe[1], arm = (x0, y0, x1, y1) => limb(g, x0, y0, x1, y1, 3, sl, OUT);
+  const chest = [hx + 3, neck + 7], waistF = [cx + lean(waist) + sw + belly, waist + 1];
+  const B = C.blade;
+  switch (stance) {
+    case 'behind': arm(sF[0], sF[1], sF[0] - 1, waist - 2); arm(sF[0] - 1, waist - 2, sF[0] - 4, waist); break;
+    case 'fold': arm(sB[0] + 1, sB[1], sB[0] + 2, neck + 8); arm(sB[0] + 2, neck + 8, sF[0] + 2, neck + 8); arm(sF[0], sF[1], sF[0] + 2, neck + 8); break;
+    case 'clasp': arm(sF[0], sF[1], waistF[0] - 1, waist - 1); hand(g, waistF[0] - 1, waist - 1, sk); hand(g, waistF[0], waist, sk); break;
+    case 'salute': arm(sF[0], sF[1], chest[0] + 1, chest[1]); hand(g, chest[0] + 2, chest[1] - 1, sk); hand(g, chest[0] + 2, chest[1] + 1, sk); break;
+    case 'pray': arm(sF[0], sF[1], chest[0] + 1, chest[1] + 1); R(g, chest[0] + 1, chest[1] - 3, 2, 5, OUT); R(g, chest[0] + 1, chest[1] - 2, 1, 4, sk[1]);
+      if (bd) { const [b0, b1, big] = bd[1].c; for (let i = 0; i < 7; i++) px(g, chest[0] + 2 + Math.round(Math.sin(i * 0.9) * 1), chest[1] + 2 + i, i % 2 ? b1 : b0); px(g, chest[0] + 2, chest[1] + 9, big); } break;
+    case 'cane': { const hxy = [sF[0] + 4, waist + 1]; arm(sF[0], sF[1], hxy[0], hxy[1]); for (let y = hxy[1] - 2; y < foot; y++) px(g, hxy[0] + 1, y, '#6a4a24'); R(g, hxy[0], hxy[1] - 3, 3, 1, '#8a6234'); hand(g, hxy[0], hxy[1], sk); break; }
+    case 'hilt': { const hp = [waistF[0] + 1, waist]; arm(sF[0], sF[1], hp[0], hp[1]); if (B && !C.unarmed) { drawBlade(g, hp[0] + 1, hp[1] + 1, Math.PI - 0.4, { ...B, len: Math.min(B.len, 24), w: 2, curve: 0, tassel: null, glow: null }, 1, -1, '#2a1a12', { a: t, noHilt: true }); drawBlade(g, hp[0] + 1, hp[1] + 1, Math.PI - 0.4, { ...B, len: 0 }, 1, -1, null, { a: t }); } hand(g, hp[0], hp[1], sk); break; }
+    case 'fan': { const fp = [chest[0] + 2, chest[1] - 1], a = -Math.PI / 2 + 0.5 + Math.sin(t * 3) * 0.35; arm(sF[0], sF[1], fp[0], fp[1]); if (B) drawBlade(g, fp[0], fp[1], a, B, 1, -1, null, { open: 1, a: t }); hand(g, fp[0], fp[1], sk); break; }
+    case 'pipe': { const pp = [hx + 5, ey + 4]; arm(sF[0], sF[1], sF[0] + 2, neck + 7); arm(sF[0] + 2, neck + 7, pp[0], pp[1] + 1); hand(g, pp[0], pp[1] + 1, sk); break; }
+    case 'abacus': { const ax = waistF[0] - 2, ay = waist - 3; arm(sF[0], sF[1], ax + 3, ay + 2); const ab = (C.acc.find((q) => q[0] === 'abacus') || [0, { c: ['#5a3a1a', '#e8d8b0'] }])[1].c;
+      R(g, ax, ay, 9, 6, OUT); R(g, ax + 1, ay + 1, 7, 4, ab[0]); for (let r = 0; r < 2; r++) for (let k = 0; k < 4; k++) px(g, ax + 1 + k * 2 + ((k === Math.floor(t * 3) % 4 && r === 0) ? 1 : 0), ay + 1 + r * 2, ab[1]); hand(g, ax + 8, ay + 3, sk); hand(g, ax, ay + 4, sk); break; }
+    case 'wipe': { const wx2 = waistF[0] + 1 + Math.round(Math.sin(t * 4) * 2), wy2 = waist - 2; arm(sF[0], sF[1], wx2, wy2); R(g, wx2 - 1, wy2 + 1, 4, 3, '#f4f0e4'); hand(g, wx2, wy2, sk); break; }
+    case 'hammer': { const ph = (t * 1.2) % 1, up = ph < 0.7 ? ph / 0.7 : 1 - (ph - 0.7) / 0.3, a = lerp(0.2, -2.2, up), hp2 = [sF[0] + 2, neck + 6]; arm(sF[0], sF[1], hp2[0], hp2[1]); if (B) drawBlade(g, hp2[0], hp2[1], a, B, 1, -1, null, { a: t }); hand(g, hp2[0], hp2[1], sk);
+      if (ph > 0.97 || ph < 0.03) { px(g, hp2[0] + 12, hp2[1] + 4, '#ffe080'); px(g, hp2[0] + 13, hp2[1] + 2, '#ffffff'); } break; }
+    case 'pole': { const hp3 = [sF[0] + 3, neck + 8]; pline(g, cx - 10, foot, cx + 12, neck - 14, '#6a4a24'); arm(sF[0], sF[1], hp3[0], hp3[1]); hand(g, hp3[0], hp3[1], sk); break; }
+    case 'hold': { const hp4 = [waistF[0] + 1, waist - 2]; arm(sF[0], sF[1], hp4[0], hp4[1]);
+      if (B && B.bow) { for (let i = -9; i <= 9; i++) px(g, hp4[0] + 3 - (i * i) / 27, hp4[1] + i, i % 4 === 0 ? '#8a6234' : '#5a3a1a'); pline(g, hp4[0], hp4[1] - 9, hp4[0], hp4[1] + 9, '#d8d0c0'); }
+      else if (B) drawBlade(g, hp4[0], hp4[1], -Math.PI / 2 + 0.12, B, 1, -1, null, { a: t }); hand(g, hp4[0], hp4[1], sk); break; }
+    case 'fidget': { const s2 = Math.sin(t * 5 + (b.seed || 0)); arm(sF[0], sF[1], sF[0] + 1 + Math.round(s2 * 2), waist + 1); hand(g, sF[0] + 1 + Math.round(s2 * 2), waist + 2, sk); if (B && !C.unarmed) drawBlade(g, sF[0] + 1 + Math.round(s2 * 2), waist + 2, 0.9, B, 1, -1, null, { a: t }); break; }
+    case 'sway': default: arm(sF[0], sF[1], sF[0] + 1, waist + 1); hand(g, sF[0] + 1, waist + 2, sk); break;
+  }
+  // the head: his own head pixels, tilted a little for 冉七, and what he wears on it
+  const tilt = stance === 'still' ? Math.round(Math.sin(t * 0.7) * 1) : 0;
+  R(g, hx - 2, neck - 1, 4, 2, sk[2]);   // the neck
+  g.drawImage(C.head, 0, 0, 30, 14, hx - 16 + tilt, ey - 9 + (stance === 'still' ? Math.abs(tilt) : 0), 30, 14);
+  drawAcc(g, C, 'head', hx + tilt, ey + (stance === 'still' ? Math.abs(tilt) : 0), t, false);
+  if (o.eyeFlash) eyeFlash(g, hx, ey, o.eyeFlash);
+}
 export function drawHuman(g, C, anim, frame, x, y, face, o = {}) {
   OG.clearRect(0, 0, OFF.width, OFF.height);
   const tt = o.t ?? G.time;
   const B = C.blade || {};
+  if (C.build && anim === 'idle') { drawFolk(OG, C, frame, tt, o); finishActor(g, x, y, face, o); return; }
   if (anim === 'idle') {
     const f = ((frame % 4) + 4) % 4, bx = AX - 12, by = AY - 43;
     let pose = o.hero ? (B.scroll ? { fist: [26, 17], ang: -0.75 } : { fist: [24, 11], ang: -Math.PI + 0.3 }) : POSES[o.raise ? 'high' : C.pose || 'down'] || POSES.down;
@@ -269,8 +363,9 @@ function drawNpcs(g, T, cam, t) {
     if (n.hidden) continue;
     const sx = n.x - cam; if (sx < -40 || sx > VW + 40) continue;
     const face = n.face;
-    shadow(g, sx, n.y, 18);
-    if (n.hero) drawHuman(g, charOf(NPC_CHARS[n.hero], n.hero), 'idle', Math.floor(n.t * 5) % 4, sx, n.y, face, { tint: T.npcTint ? [T.npcTint[0], T.npcTint[1] * 0.6] : null });
+    const NB = n.hero && NPC_CHARS[n.hero].build;
+    shadow(g, sx, n.y, NB ? NB.sw * 2 + 8 + (NB.belly || 0) : 18);
+    if (n.hero) drawHuman(g, charOf(NPC_CHARS[n.hero], n.hero), 'idle', Math.floor(n.t * 5) % 4, sx, n.y, face, { t: n.t, near: G.p && Math.abs(G.p.x - n.x) < 46, tint: T.npcTint ? [T.npcTint[0], T.npcTint[1] * 0.6] : null });
     else drawNpcSheet(g, n.look, false, n.t, sx, n.y, face, T.npcTint);
   }
 }

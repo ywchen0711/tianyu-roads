@@ -337,12 +337,19 @@ window.__jhCloseup = (who = 0, sc = 4) => {
 };
 // every townsman on one sheet: idle facing right and left, his name under him
 window.__jhFolkSheet = (sc = 3) => {
-  const keys = Object.keys(NPC_CHARS), cols = 8, cw = 80, chh = 76, c = canvas(cw * cols * sc, Math.ceil(keys.length / cols) * chh * sc), g = c.getContext('2d');
+  const keys = Object.keys(NPC_CHARS).sort((a, b) => (NPC_CHARS[a].build ? NPC_CHARS[a].build.h : 30) - (NPC_CHARS[b].build ? NPC_CHARS[b].build.h : 30));
+  const cols = 10, cw = 46, chh = 72, rowsN = Math.ceil(keys.length / cols), c = canvas((cw * cols + 20) * sc, rowsN * chh * sc), g = c.getContext('2d');
   g.fillStyle = '#3a4250'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = false;
+  for (let r = 0; r < rowsN; r++) { // the ruler: a mark every 5 pixels above the feet, the heroes' height in red
+    const base = (r * chh + 58) * sc;
+    for (let h = 0; h <= 50; h += 5) { g.fillStyle = h % 10 ? '#6a7484' : '#9aa4b4'; g.fillRect(4 * sc, base - h * sc, (h % 10 ? 4 : 8) * sc, sc); g.fillRect(14 * sc, base - h * sc, (cw * cols + 6) * sc, 0.34 * sc); }
+    g.fillStyle = '#c04040'; g.fillRect(14 * sc, base - 43 * sc, (cw * cols + 6) * sc, sc * 0.5);
+  }
   keys.forEach((k, i) => {
-    const t = canvas(cw, chh), tg = t.getContext('2d'); drawHuman(tg, charOf(NPC_CHARS[k], k), 'idle', 0, 20, 58, 1, { t: 0.4 }); drawHuman(tg, charOf(NPC_CHARS[k], k), 'idle', 1, 58, 58, -1, { t: 0.4 });
-    const x = (i % cols) * cw * sc, y = Math.floor(i / cols) * chh * sc; g.drawImage(t, x, y, cw * sc, chh * sc);
-    g.fillStyle = '#f4e8c8'; g.font = `700 ${7 * sc}px JianghuMing, serif`; g.textAlign = 'center'; g.fillText(NPC_CHARS[k].name, x + cw * sc / 2, y + (chh - 4) * sc);
+    const t = canvas(cw, chh), tg = t.getContext('2d'); drawHuman(tg, charOf(NPC_CHARS[k], k), 'idle', 0, cw / 2, 58, 1, { t: 0.6 + i * 0.37, near: false });
+    const x = (20 + (i % cols) * cw) * sc, y = Math.floor(i / cols) * chh * sc; g.drawImage(t, x, y, cw * sc, chh * sc);
+    g.fillStyle = '#f4e8c8'; g.font = `700 ${6 * sc}px JianghuMing, serif`; g.textAlign = 'center'; g.fillText(NPC_CHARS[k].name, x + cw * sc / 2, y + (chh - 5) * sc);
+    const B = NPC_CHARS[k].build; if (B) { g.fillStyle = '#a8b0c0'; g.font = `400 ${4 * sc}px JianghuMing, serif`; g.fillText(B.stance + (B.salute ? '・抱拳' : ''), x + cw * sc / 2, y + (chh - 0.5) * sc); }
   });
   return c.toDataURL();
 };

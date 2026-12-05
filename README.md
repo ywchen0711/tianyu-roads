@@ -106,7 +106,16 @@ Every named townsperson is a 天宇 character. The show has almost no shopkeeper
 canon characters placed in a plausible role (a gentle or comic character as an innkeeper, a healer as the herb-seller). All are
 drawn on the hero sheet as people of the 江湖 (`folk()` in `js/chars.js`): crossed-collar robes and sashes, 短打 and aprons, an
 official's 烏紗帽, a constable's tasselled hat, 袈裟, buns with pins and flowers, 頭巾 and 斗笠, with canes, fans, hammers,
-abacuses, baskets and medicine boxes. Their looks are this game's own unless noted as sourced. Source keys:
+abacuses, baskets and medicine boxes. Their bodies are drawn in code (`drawFolk` in `js/render.js`, builds in `BODIES` in
+`js/chars.js`). Each has a height, shoulder width, belly, stoop, a long robe or 短打, and a stance with its own idle loop:
+- hands behind the back, arms folded, a hand on the hilt, leaning on a cane;
+- fanning, smoking the pipe, counting on the abacus;
+- wiping a table, hammering, the boatwoman's pole, praying with beads;
+- children fidgeting, blind 冉七 tilting his head, 藏神秘 swaying;
+- the 江湖 types greet the hero with a 抱拳 salute when he comes near.
+
+Their own head pixels sit on top, so hats and faces attach as on the heroes. Their looks are this game's own unless noted as
+sourced. Source keys:
 
 - **NW** = [newton 天宇布袋戲](https://www.newton.com.tw/wiki/天宇布袋戲/5145216)
 - **JD** = [jendow 天宇布袋戲](https://www.jendow.com.tw/wiki/天宇布袋戲)
