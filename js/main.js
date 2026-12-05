@@ -318,7 +318,7 @@ window.__jh = {
 window.__jhRoster = () => {
   const rows = [HEROES.map((h) => [charOf(h, 'hero:' + h.id), true]), Object.keys(BOSSES).map((b) => [charOf(bossSpec(b), 'boss:' + b), false]), Object.keys(GRUNTS).map((k) => [charOf(GRUNTS[k], 'grunt:' + k), false]), Object.keys(NPC_CHARS).map((k) => [charOf(NPC_CHARS[k], k), false])];
   const anims = [['idle', 0], ['run', 3], ['attack', 2], ['attack', 3], ['cslash', 1], ['jatk', 4]];
-  const cw = 70, ch = 64, c = canvas(cw * anims.length * 2 + 20, ch * 13 * 1 + 40), g = c.getContext('2d');
+  const all0 = rows.flat(), cw = 70, ch = 64, c = canvas(cw * anims.length * 2 + 20, ch * Math.ceil(all0.length / 2) + 40), g = c.getContext('2d');
   g.fillStyle = '#3a5a3a'; g.fillRect(0, 0, c.width, c.height);
   let y = 0; const all = rows.flat();
   all.forEach(([C, hero], i) => { const col = i % 2, row = Math.floor(i / 2); anims.forEach(([a, f], k) => drawHuman(g, C, a, f, col * (cw * anims.length + 20) + k * cw + 30, row * ch + 56, 1, { hero, t: 0 })); });
@@ -334,5 +334,16 @@ window.__jhCloseup = (who = 0, sc = 4) => {
   anims.forEach(([a, f], k) => drawHuman(g, C, a, f, k * cw + 34, ch - 8, 1, { hero, t: 0.4 }));
   const big = canvas(c.width * sc, c.height * sc), bg = big.getContext('2d'); bg.imageSmoothingEnabled = false; bg.drawImage(c, 0, 0, big.width, big.height);
   return big.toDataURL();
+};
+// every townsman on one sheet: idle facing right and left, his name under him
+window.__jhFolkSheet = (sc = 3) => {
+  const keys = Object.keys(NPC_CHARS), cols = 8, cw = 80, chh = 76, c = canvas(cw * cols * sc, Math.ceil(keys.length / cols) * chh * sc), g = c.getContext('2d');
+  g.fillStyle = '#3a4250'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = false;
+  keys.forEach((k, i) => {
+    const t = canvas(cw, chh), tg = t.getContext('2d'); drawHuman(tg, charOf(NPC_CHARS[k], k), 'idle', 0, 20, 58, 1, { t: 0.4 }); drawHuman(tg, charOf(NPC_CHARS[k], k), 'idle', 1, 58, 58, -1, { t: 0.4 });
+    const x = (i % cols) * cw * sc, y = Math.floor(i / cols) * chh * sc; g.drawImage(t, x, y, cw * sc, chh * sc);
+    g.fillStyle = '#f4e8c8'; g.font = `700 ${7 * sc}px JianghuMing, serif`; g.textAlign = 'center'; g.fillText(NPC_CHARS[k].name, x + cw * sc / 2, y + (chh - 4) * sc);
+  });
+  return c.toDataURL();
 };
 window.__jhLayout = () => touch.buttons.map((b) => ({ b: b.b, x: b.x, y: b.y, r: b.r }));

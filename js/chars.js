@@ -25,8 +25,8 @@ export const GRUNTS = {
     acc: [['bald', { c: ['#f8c89a', '#c88454', '#8a5430'] }], ['beard', { c: ['#3a2a20', '#1a1410'] }]], blade: RUSTY, pose: 'shoulder' },
   thug: { name: '地痞', pal: P({ hair: hair('#5a4636', '#3e3026', '#2a2019'), skin: SKIN, cloak: ['#7a6a4a', '#4a3e2a', '#3a301e'], metal: ['#8a7a6a', '#5a4e44', '#3e362e', '#2c2620'], leather: ['#2a1c10', '#2a1c10'], cloth: ['#1e1a14', '#4a4030', '#6e604a'], eye: '#f0f0f0' }),
     acc: [['strands', { c: ['#7a6450', '#3e3026'] }], ['stubble', { c: '#2a2018' }]], blade: CLUB, pose: 'shoulder' },
-  spear: { name: '槍兵', pal: P({ hair: hair('#2a2420', '#1a1614', '#0e0c0a'), skin: SKIN, cloak: ['#7a2a1a', '#4a160e', '#3a100a'], metal: ['#b8c0c8', '#7a8490', '#525a64', '#3a4048'], leather: ['#2a1a10', '#2a1a10'], cloth: ['#14181c', '#3a424a', '#6a747e'], eye: '#ffcc30' }),
-    acc: [['helmet', { c: ['#b8c0c8', '#7a8490', '#3a4048'], plume: ['#c01818', '#ff4a3a'] }]], blade: SPEAR, pose: 'pole', reach: 58 },
+  spear: { name: '槍兵', pal: P({ hair: hair('#2a2420', '#1a1614', '#0e0c0a'), skin: SKIN, cloak: ['#9a2a1a', '#6a160e', '#4a100a'], metal: ['#d8b070', '#a07838', '#6a4c20', '#4a3414'], leather: ['#2a1a10', '#2a1a10'], cloth: ['#1c1410', '#4a3424', '#7a5a3a'], eye: '#ffcc30' }),
+    acc: [['zhouhelm', { c: ['#e8c880', '#a88440', '#5a4420', '#e02020'] }], ['collar', { c: ['#e8c880', '#7a2a1a'] }]], blade: SPEAR, pose: 'pole', reach: 58 },
   archer: { name: '弓手', pal: P({ hair: hair('#3a2c20', '#261c14', '#18120c'), skin: SKIN, cloak: ['#4a6a3a', '#2a4022', '#20321a'], metal: ['#a09078', '#6e6250', '#4a4236', '#363026'], leather: ['#2a1c10', '#2a1c10'], cloth: ['#141a10', '#34402a', '#566a44'], eye: '#ffe080' }),
     acc: [['scarf', { c: ['#6a5a3a', '#9a8a5a'], len: 6 }], ['strawhat', { c: ['#c8a868', '#9a7a3e', '#5e4420'] }]], blade: BOW, pose: 'point', ranged: true },
   assassin: { name: '黓門刺客', pal: P({ hair: hair('#2a2230', '#141018', '#0a080e'), skin: ['#e0b090', '#b07a5a', '#7a4a34'], cloak: ['#2a2a3a', '#14141e', '#0e0e16'], metal: ['#6a6a7a', '#44444e', '#2a2a32', '#1e1e24'], leather: ['#14141a', '#14141a'], cloth: ['#08080c', '#1e1e28', '#34344a'], eye: '#ff3a3a' }),
@@ -36,7 +36,7 @@ export const GRUNTS = {
   monk: { name: '毒蛇門徒', pal: P({ hair: hair('#2a3a2a', '#1a241a', '#0e140e'), skin: ['#e8d8c0', '#c0a88c', '#86705a'], cloak: ['#e8f0f0', '#a8c0c0', '#88a0a0'], metal: ['#a0e080', '#5a9a40', '#3a6a28', '#2a4a1c'], leather: ['#1a2a1a', '#1a2a1a'], cloth: ['#0e1a0e', '#2a4a2a', '#5a7a5a'], eye: '#80ff40' }),
     acc: [['hood', { c: ['#c8d8d8', '#8aa0a0', '#4a5a5a'] }], ['mask', { c: ['#3a5a3a', '#5a7a5a'], tails: false }]], blade: { ...SPEAR, edge: '#c8ffb0', body: '#5a9a40', guard: '#3a6a28' }, pose: 'pole', reach: 56 },
   soldier: { name: '長城甲兵', pal: P({ hair: hair('#1a1614', '#100e0c', '#080606'), skin: SKIN2, cloak: ['#2a2a2e', '#141416', '#0e0e10'], metal: ['#7a7a84', '#4a4a52', '#2e2e34', '#202024'], leather: ['#1a1410', '#1a1410'], cloth: ['#0c0c0e', '#26262c', '#40404a'], eye: '#ff6030' }),
-    acc: [['helmet', { c: ['#5a5a64', '#3a3a42', '#1e1e24'] }], ['beard', { c: ['#2a2420', '#141210'] }]], blade: { ...DAO, len: 28, w: 3, body: '#5a6070', edge: '#c8ccd8' }, pose: 'shoulder' },
+    acc: [['zhouhelm', { c: ['#8a8a96', '#4a4a56', '#24242c', '#c02020'] }], ['beard', { c: ['#2a2420', '#141210'] }]], blade: { ...DAO, len: 28, w: 3, body: '#5a6070', edge: '#c8ccd8' }, pose: 'shoulder' },
   sand: { name: '狂沙馬賊', pal: P({ hair: hair('#3a2a1c', '#241a12', '#160f0a'), skin: ['#d89a6a', '#a86a3e', '#6e4224'], cloak: ['#a8643a', '#6a3a1e', '#542c16'], metal: ['#d0a860', '#9a7838', '#6a5020', '#4a3810'], leather: ['#3a2814', '#3a2814'], cloth: ['#241a10', '#54402a', '#8a7048'], eye: '#ffe6a0' }),
     acc: [['turban', { c: ['#e8d0a0', '#c0a070', '#8a6a3c', '#2060c0'] }], ['mask', { c: ['#8a6a4a', '#a88a5a'] }]], blade: SCIM, pose: 'side' },
   thief: { name: '小偷', pal: P({ hair: hair('#3a3028', '#241e18', '#16120e'), skin: SKIN, cloak: ['#5a5a4a', '#36362c', '#2a2a22'], metal: ['#8a8a7a', '#5a5a4e', '#3e3e36', '#2c2c26'], leather: ['#2a1c10', '#2a1c10'], cloth: ['#1a1a14', '#3a3a2e', '#5a5a48'], eye: '#f0f0f0' }),
@@ -98,34 +98,88 @@ export const BOSSES = {
 };
 export function bossSpec(id) { const B = BOSSES[id]; return { ...VIL[B.v], ...B, id }; }
 
-// ---- townsfolk on the hero sheet (no blade unless they carry one)
+const RED_KID = ['#ffffff', '#c8303a', '#7a1018'];   // 小星: his father's red-and-white hair
+// ---- townsfolk on the hero sheet, dressed as people of the 江湖: crossed-collar robes with sashes, 短打 and aprons,
+// 官服 and 烏紗帽, 袈裟, buns with pins and flowers; canes, fans, hammers, abacuses, baskets and medicine boxes.
+// folk(): the palette from a robe, an under-robe, a trim and a belt colour; the metal plates of the sheet take the
+// robe's own colours, so nobody wears armour. Looks are this game's unless the README says they are sourced.
+const sh = (c, k) => { const n = parseInt(c.slice(1), 16), a = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k)); return '#' + a.map((v) => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join(''); };
+const HAIR = { black: ['#4a4652', '#2a2630', '#16141a'], grey: ['#b8b8c0', '#8a8a92', '#5a5a62'], white: ['#ffffff', '#c8c8d0', '#8a8a94'], brown: ['#6a5442', '#4a3a2c', '#2e241a'] };
+const SKINS = { fair: ['#ffe4cc', '#ebb496', '#b07c64'], warm: ['#f0b88a', '#c88454', '#8a5430'], tan: ['#e0a878', '#b07448', '#7a4628'] };
+const HEAD = {
+  knot: (h, pin) => [['cap', { c: h }], ['topknot', { c: [h[0], h[1]], pin }]],
+  lady: (h, pin, fl) => [['longhair', { c: h, len: 14 }], ['cap', { c: h }], ['bun', { c: h }], ['hairpin', { c: [pin || '#ffd060', '#ff5a7a'] }], ...(fl ? [['flower', { c: fl }]] : []), ['lips', { c: '#d0303a' }]],
+  scholar: (h, cap) => [['cap', { c: h }], ['scholarcap', { c: cap }]],
+  monk: () => [['bald', { c: ['#fcdcbc', '#b8846a', '#7e5444'] }], ['monkdots', { c: '#a8664c' }]],
+  wrap: (h, cl) => [['cap', { c: h }], ['kerchief', { c: cl }]],
+  straw: (h) => [['cap', { c: h }], ['strawhat', { c: ['#e6c47a', '#b48a42', '#6e4c22'] }]],
+  child: (h, rb) => [['cap', { c: h }], ['twinbuns', { c: [h[0], h[1]], ribbon: rb }]],
+  dao: (h, cr) => [['cap', { c: h }], ['topknot', { c: [h[0], h[1]] }], ['taoguan', { c: cr }]],
+};
+function folk(name, o) {
+  const hair = o.hair || HAIR.black, trim = o.trim || sh(o.robe, 0.45), under = o.under || sh(o.robe, -0.35);
+  return { name, noseFix: true, pose: o.pose || 'down', unarmed: !o.blade, blade: o.blade,
+    pal: { hair, skin: o.skin || SKINS.warm, cloak: [sh(o.robe, 0.22), o.robe, sh(o.robe, -0.28)], metal: [sh(o.robe, 0.3), sh(o.robe, 0.08), sh(o.robe, -0.2), sh(o.robe, -0.38)],
+      leather: [o.belt || '#2a1c14', o.belt || '#2a1c14'], cloth: [sh(under, -0.5), under, sh(under, 0.3)], eye: o.eye || '#2a1a14' },
+    acc: [...o.head, ...(o.robeCollar === false ? [] : [['collar', { c: [trim, o.sash === undefined ? sh(o.robe, -0.45) : o.sash] }]]), ...(o.acc || [])] };
+}
+// things in hand
+const CANE = { len: 0, shaft: 26, w: 2, curve: 0, edge: '#8a6234', body: '#6a4a24', guard: '#8a6234', gw: 1, hilt: 3, grip: '#6a4a24', pommel: '#c8a040' };
+const HAMMER = { len: 5, shaft: 11, w: 5, curve: 0, square: true, edge: '#9aa0aa', body: '#5a606a', back: '#3a4048', guard: '#5a606a', gw: 0, hilt: 3, grip: '#6a4a24' };
+const WHISK = { len: 10, shaft: 6, w: 3, wave: 0.6, edge: '#ffffff', body: '#e8e4dc', guard: '#c8a040', gw: 1, hilt: 3, grip: '#8a6234' };
+const WOODSWORD = { len: 22, w: 2, curve: 0, square: true, edge: '#d8b880', body: '#a07840', guard: '#6a4a24', gw: 1.5, hilt: 4, grip: '#4a2a14' };
+const SWORD = (glow) => ({ len: 32, w: 2, curve: 0, edge: '#f0f4f8', body: '#8a96a4', guard: '#c8a040', gw: 2, hilt: 5, grip: '#3a2010', tassel: glow || '#c02020' });
+const DAOB = { len: 26, w: 2, curve: 3, edge: '#e8eef6', body: '#8a96a8', guard: '#c8a040', gw: 2, hilt: 5, grip: '#2a1a10', tassel: '#d02020' };
+const FANB = (c) => ({ fan: true, len: 13, spread: 2.4, rib: '#6a4a24', ribL: '#8a6a3a', silk: [c, sh(c, 0.3)], rim: '#ffffff', motif: '#2a2a3a', pin: '#ffd060' });
+const BOWB = { bow: true, len: 0, w: 1, edge: '#6a4a2a', body: '#6a4a2a', guard: '#6a4a2a', gw: 0, hilt: 0, grip: '#3a2414' };
+const SICKLE = { len: 12, shaft: 8, w: 2, curve: 7, edge: '#f4ecd8', body: '#d8ccb0', guard: '#7a6e58', gw: 1.5, hilt: 6, grip: '#e8dcc0' };
+
 export const NPC_CHARS = {
-  npc_quan: { name: '血指老人', pal: { hair: ['#d8d8dc', '#a8a8b0', '#78787e'], skin: ['#f0b88a', '#c88454', '#8a5430'], cloak: ['#5a6a7a', '#36424e', '#2a343e'], metal: ['#a09078', '#6e6250', '#4a4236', '#363026'], leather: ['#2a1c10', '#2a1c10'], cloth: ['#1a1a1e', '#3a3a44', '#5a5a66'], eye: '#3a2a2a' },
-    acc: [['cap', { c: ['#e8e8ec', '#b0b0b8', '#7a7a82'] }], ['topknot', { c: ['#f0f0f4', '#b0b0b8'] }], ['beard', { c: ['#e0e0e6', '#9a9aa2'] }]], unarmed: true },
-  npc_zhao: { name: '洪包通', pal: { hair: ['#3a2c20', '#261c14', '#18120c'], skin: SKIN, cloak: ['#2a2a34', '#18181e', '#121216'], metal: ['#c02a2a', '#8a1a1a', '#5a1010', '#400a0a'], leather: ['#1a1410', '#1a1410'], cloth: ['#14141a', '#2a2a36', '#4a4a5a'], eye: '#2a1a14' },
-    acc: [['eunuchhat', { c: ['#1a1a1e', '#c02a2a', '#c02a2a'] }], ['stubble', { c: '#2a2018' }]], blade: DAO, pose: 'down' },
-  npc_dojo: { name: '天涯舞劍塵', pal: { hair: ['#3a3430', '#1a1614', '#0e0c0a'], skin: ['#ffe0c4', '#e8b08a', '#a87050'], cloak: ['#e8e0d0', '#b8b0a0', '#9a9284'], metal: ['#c8d4e0', '#8a96a8', '#5e6a7a', '#424c5a'], leather: ['#2a1c10', '#2a1c10'], cloth: ['#1a1a1e', '#3a3a44', '#5a5a66'], eye: '#2a1a14' },
-    acc: [['ponytail', { c: ['#3a3430', '#1a1614', '#0e0c0a'], len: 11, ribbon: '#e8e0d0' }], ['cap', { c: ['#3a3430', '#1a1614', '#0e0c0a'] }]], blade: { len: 34, w: 2, curve: 0, edge: '#f0f4f8', body: '#8a96a4', guard: '#c8a040', gw: 2, hilt: 5, grip: '#3a2010', tassel: '#e8e0d0' }, pose: 'down', noseFix: true },
-  // 千少一九九九 (臥花奇人): lazy, eyes half shut, a flower-smoke pipe; robes the colour of the roses he lies on
-  npc_qian: { name: '千少一九九九', pal: { hair: ['#6a5a6a', '#3e3242', '#24202a'], skin: ['#ffe0c8', '#e8b08e', '#a87458'], cloak: ['#ff6a8a', '#c02a52', '#9a1e40'], metal: ['#ffd0dc', '#d88aa0', '#a05a70', '#784458'], leather: ['#3a1a24', '#3a1a24'], cloth: ['#2a1018', '#6a2a3a', '#c86a80'], eye: '#3a2a2a' },
-    acc: [['strands', { c: ['#8a7a8a', '#3e3242'] }], ['cap', { c: ['#6a5a6a', '#3e3242', '#24202a'] }], ['sleepy', { c: '#3a2420' }], ['pipe', { c: ['#8a5a2a', '#ff6a8a'] }]], unarmed: true, noseFix: true },
-  // 冉七: a musician; one source calls him blind (a cloth over his eyes here)
-  npc_ran: { name: '冉七', pal: { hair: ['#8a8a92', '#5a5a62', '#3a3a42'], skin: SKIN, cloak: ['#7a6a5a', '#4a3e32', '#3a3028'], metal: ['#a09078', '#6e6250', '#4a4236', '#363026'], leather: ['#2a1c10', '#2a1c10'], cloth: ['#1a1a1e', '#3a3a44', '#5a5a66'], eye: '#3a2a2a' },
-    acc: [['longhair', { c: ['#9a9aa2', '#5a5a62', '#3a3a42'], len: 10 }], ['cap', { c: ['#9a9aa2', '#5a5a62', '#3a3a42'] }], ['blindfold', { c: ['#2a2420', '#5a4a3a'] }], ['goatee', { c: ['#8a8a92', '#5a5a62'] }]], unarmed: true },
-  // 一劍忘齡: a mild old swordsman (「一孔殘劍伴我行」): white hair, a worn sword with a hole in the blade
-  npc_wangling: { name: '一劍忘齡', pal: { hair: ['#f0f0f4', '#b8b8c0', '#80808a'], skin: ['#f0c8a8', '#c89070', '#8a5a40'], cloak: ['#6a7a6a', '#3e4a3e', '#2e382e'], metal: ['#b0b8b0', '#7a827a', '#4e564e', '#383e38'], leather: ['#2a1c10', '#2a1c10'], cloth: ['#1a1a1e', '#3a3a44', '#5a5a66'], eye: '#2a1a14' },
-    acc: [['cap', { c: ['#f0f0f4', '#b8b8c0', '#80808a'] }], ['topknot', { c: ['#ffffff', '#b8b8c0'] }], ['longbeard', { c: ['#f4f4f8', '#b8b8c0'] }]], blade: { len: 30, w: 2, curve: 0, edge: '#d8dce0', body: '#7a8088', guard: '#8a6a3a', gw: 2, hilt: 5, grip: '#3a2010', rings: '#1a1a1a' }, pose: 'down', noseFix: true },
-  // 破雲虬龍 小天真: a boy carrying the 虎骨彎鐮 he cannot yet wield
-  npc_tianzhen: { name: '小天真', pal: { hair: ['#4a3a2a', '#2e2418', '#1a140e'], skin: ['#ffd8b8', '#e8a880', '#a86a48'], cloak: ['#8a6a3a', '#5a4422', '#46341a'], metal: ['#e8dcc0', '#b8a888', '#7a6e58', '#5a5040'], leather: ['#2a1c10', '#2a1c10'], cloth: ['#1a140e', '#4a3a2a', '#7a6448'], eye: '#2a1a14' },
-    acc: [['spiky', { c: ['#6a5a4a', '#2e2418', '#1a140e'] }]], blade: { len: 12, shaft: 8, w: 2, curve: 7, edge: '#f4ecd8', body: '#d8ccb0', guard: '#7a6e58', gw: 1.5, hilt: 6, grip: '#e8dcc0' }, pose: 'down', noseFix: true },
-  npc_zhou: { name: '白香禮', pal: { hair: ['#3a3a40', '#24242a', '#16161a'], skin: ['#f4d4b4', '#d0a07a', '#9a6a4a'], cloak: ['#3a5a9a', '#24386a', '#1c2c54'], metal: ['#e0c070', '#a08030', '#6e5420', '#4e3a14'], leather: ['#1a1410', '#1a1410'], cloth: ['#14182a', '#2a3456', '#4a5a8a'], eye: '#2a1a14' },
-    acc: [['eunuchhat', { c: ['#121218', '#121218', '#e0c070'] }], ['goatee', { c: ['#3a3a40', '#1a1a20'] }]], unarmed: true },
-  npc_vet: { name: '憫世生', pal: { hair: ['#9a9aa0', '#6a6a70', '#44444a'], skin: SKIN2, cloak: ['#6a3a2a', '#42221a', '#341a14'], metal: ['#8a8a8e', '#5a5a60', '#3e3e44', '#2c2c30'], leather: ['#2a1c10', '#2a1c10'], cloth: ['#1a1410', '#3e3024', '#5e4a38'], eye: '#2a1a14' },
-    acc: [['cap', { c: ['#aaaab0', '#6a6a70', '#44444a'] }], ['eyepatch', { c: '#0c0a0c' }], ['stubble', { c: '#6a6a70' }]], blade: SPEAR, pose: 'pole' },
-  npc_han: { name: '正聯會長', pal: { hair: ['#2a2420', '#1a1614', '#0e0c0a'], skin: SKIN2, cloak: ['#9a1818', '#580c0c', '#440a0a'], metal: ['#dce4ec', '#8a96a4', '#58626e', '#3e464e'], leather: ['#2a1a10', '#2a1a10'], cloth: ['#14181c', '#3a424a', '#6a747e'], eye: '#2a1a14' },
-    acc: [['helmet', { c: ['#dce4ec', '#8a96a4', '#4a525c'], plume: ['#c01818', '#ff4a3a'] }], ['stubble', { c: '#1a1410' }]], blade: { len: 30, w: 2, curve: 0, edge: '#f0f4f8', body: '#8a96a4', guard: '#c8a040', gw: 2, hilt: 5, grip: '#3a2010' }, pose: 'down' },
-  npc_monk: { name: '不像僧', pal: { hair: ['#ecc4a0', '#b8846a', '#7e5444'], skin: ['#ecc4a0', '#b8846a', '#7e5444'], cloak: ['#c8a050', '#8a6a2a', '#6a501e'], metal: ['#8a6a4a', '#6a4a2a', '#4a3018', '#341e0c'], leather: ['#3a2a14', '#3a2a14'], cloth: ['#3a3a40', '#5a5a64', '#8a8a96'], eye: '#2a1a14' },
-    acc: [['bald', { c: ['#fcdcbc', '#b8846a', '#7e5444'] }], ['monkdots', { c: '#a8664c' }], ['beard', { c: ['#f0f0f4', '#b0b0b8'] }], ['beads', { c: ['#3a1a10', '#6a3a1a', '#e0c060'] }]], unarmed: true },
-  npc_zang: { name: '藏神秘', pal: { hair: ['#5a4a3a', '#3a2e24', '#241c16'], skin: SKIN, cloak: ['#ffd040', '#c84a2a', '#2a8a5a'], metal: ['#5a8aff', '#2a5ac8', '#e04a8a', '#8a2a5a'], leather: ['#3a2a14', '#3a2a14'], cloth: ['#1a1410', '#2a7a4a', '#e0c040'], eye: '#2a1a14' },
-    acc: [['strands', { c: ['#7a6450', '#3a2e24'] }], ['cap', { c: ['#5a4a3a', '#3a2e24', '#241c16'] }], ['headband', { c: ['#e04a8a', '#ffd040'], len: 6 }], ['goatee', { c: ['#3a2e24', '#1a1410'] }]], unarmed: true },
+  // 白沙渡
+  f_yinhe: folk('銀河行', { hair: HAIR.white, robe: '#2a3a7a', trim: '#e8c860', head: HEAD.knot(HAIR.white, '#e8c860'), acc: [['crown', { c: ['#fff0b0', '#d8b040', '#7a5a20'] }], ['longbeard', { c: ['#ffffff', '#b8b8c0'] }]], blade: CANE, skin: SKINS.fair }),
+  f_gu: folk('顧馡雲', { robe: '#e86a8a', under: '#fff0f4', head: HEAD.child(HAIR.black, '#ff5a7a'), acc: [['lips', { c: '#d0303a' }]], blade: WOODSWORD, skin: SKINS.fair }),
+  npc_wangling: folk('一劍忘齡', { hair: HAIR.white, robe: '#5a6a5a', trim: '#d8dcc8', head: HEAD.knot(HAIR.white), acc: [['longbeard', { c: ['#f4f4f8', '#b8b8c0'] }]], blade: { len: 30, w: 2, curve: 0, edge: '#d8dce0', body: '#7a8088', guard: '#8a6a3a', gw: 2, hilt: 5, grip: '#3a2010', rings: '#1a1a1a' }, skin: SKINS.warm }),
+  npc_qian: folk('千少一九九九', { hair: ['#6a5a6a', '#3e3242', '#24202a'], robe: '#d0406a', under: '#ffd0dc', trim: '#ffe0e8', head: [['strands', { c: ['#8a7a8a', '#3e3242'] }], ['cap', { c: ['#6a5a6a', '#3e3242', '#24202a'] }]], acc: [['sleepy', { c: '#3a2420' }], ['pipe', { c: ['#8a5a2a', '#ff6a8a'] }]], skin: SKINS.fair }),
+  // 青石村
+  f_yu: folk('玉姣容', { robe: '#9a8ab8', under: '#f0ecf8', trim: '#ffffff', head: HEAD.lady(HAIR.black, '#e8f0ff'), skin: SKINS.fair }),
+  f_changsheng: folk('長生竹', { robe: '#4a7a3a', under: '#c8b890', head: HEAD.wrap(HAIR.black, ['#6a8a4a', '#3a5a2a']), acc: [['stubble', { c: '#2a2018' }], ['basket', { c: ['#c8a868', '#8a6a3a', '#e8d8a0'] }]], blade: BOWB, pose: 'point' }),
+  npc_quan: folk('血指老人', { hair: HAIR.white, robe: '#7a2a2a', trim: '#e8d8c0', head: HEAD.knot(HAIR.white), acc: [['beard', { c: ['#ffffff', '#b8b8c0'] }]], blade: CANE }),
+  f_siya: folk('思雅嫻', { robe: '#3a9a8a', under: '#e8fff8', trim: '#ffffff', head: HEAD.lady(HAIR.black, '#c8fff0', ['#ffffff', '#ffd060']), acc: [['basket', { c: ['#8a5a2a', '#5a3a1a', '#c08a4a'], box: '#d02020' }]], skin: SKINS.fair }),
+  f_yun: folk('雲瀟灑', { robe: '#5a8ac8', under: '#e8f0ff', head: HEAD.knot(HAIR.black, '#ffffff'), acc: [['apron', { c: ['#f0ece0', '#c8c0b0'] }]], skin: SKINS.fair }),
+  // 柳河集
+  f_atu: folk('阿圖', { robe: '#8a6a4a', under: '#d8c8a8', head: HEAD.wrap(HAIR.black, ['#3a5a8a', '#24385a']), acc: [['basket', { c: ['#c8a868', '#8a6a3a', '#6ac040'] }]], skin: SKINS.tan, sash: '#3a5a8a' }),
+  npc_zhao: folk('洪包通', { robe: '#1e1e28', under: '#3a3a4a', trim: '#d02020', sash: '#d02020', head: [['cap', { c: HAIR.black }], ['butou', { c: ['#121218', '#e02020'] }]], acc: [['stubble', { c: '#2a2018' }]], blade: DAOB }),
+  f_moyan: folk('莫言悔', { hair: HAIR.grey, robe: '#5a4a6a', trim: '#c8b8e0', head: HEAD.wrap(HAIR.grey, ['#2a2a3a', '#14141e']), acc: [['goatee', { c: ['#c8c8d0', '#8a8a92'] }], ['basket', { c: ['#8a5a2a', '#5a3a1a', '#c08a4a'], box: '#40c060' }]] }),
+  npc_ran: folk('冉七', { hair: HAIR.grey, robe: '#6a5a4a', head: [['longhair', { c: HAIR.grey, len: 10 }], ['cap', { c: HAIR.grey }]], acc: [['blindfold', { c: ['#2a2420', '#5a4a3a'] }], ['goatee', { c: ['#b8b8c0', '#8a8a92'] }]] }),
+  npc_dojo: folk('天涯舞劍塵', { robe: '#e8e0d0', under: '#3a3a44', trim: '#3a3a44', sash: '#2a2a34', head: [['ponytail', { c: HAIR.black, len: 11, ribbon: '#e8e0d0' }], ['cap', { c: HAIR.black }]], blade: SWORD('#e8e0d0'), skin: SKINS.fair }),
+  f_hanlong: folk('憨龍', { robe: '#6a4a3a', under: '#c8a888', head: HEAD.monk(), acc: [['stubble', { c: '#2a2018' }], ['apron', { c: ['#5a3a2a', '#3a2418'] }]], blade: HAMMER, skin: SKINS.tan, robeCollar: false }),
+  f_huarong: folk('華容嫣然', { robe: '#f070a0', under: '#fff0f8', trim: '#ffffff', head: HEAD.lady(HAIR.black, '#ffd060', ['#ff3a6a', '#ffe060']), skin: SKINS.fair }),
+  f_guanjiu: folk('管九', { robe: '#7a6a3a', under: '#e8dcc0', head: HEAD.wrap(HAIR.black, ['#c8a040', '#8a6a20']), acc: [['apron', { c: ['#f0ece0', '#c8c0b0'] }], ['abacus', { c: ['#6a3a1a', '#e8d8b0'] }]] }),
+  // 烏篷鎮
+  f_qiannian: folk('千年蘭', { robe: '#8a3ab0', under: '#3ab0a0', trim: '#ffd060', sash: '#ffd060', head: [...HEAD.lady(HAIR.black, '#ffd060'), ['strawhat', { c: ['#e6c47a', '#b48a42', '#6e4c22'] }]], blade: SWORD('#8a3ab0'), skin: SKINS.fair }),
+  f_du: folk('杜鳳兒', { robe: '#f0f4f8', under: '#5a8ac8', trim: '#3a6aa8', sash: '#3a6aa8', head: HEAD.scholar(HAIR.black, ['#3a5a8a', '#1c2c4a', '#0c1424']), blade: FANB('#e8f0ff'), skin: SKINS.fair }),
+  f_nangong: folk('南宮秋', { robe: '#4a4a52', under: '#7a7a82', head: HEAD.straw(HAIR.black), acc: [['stubble', { c: '#1a1410' }]], blade: CANE }),
+  npc_zhou: folk('白香禮', { robe: '#b02028', under: '#e8d8c0', trim: '#ffd060', sash: '#ffd060', head: [['cap', { c: HAIR.black }], ['wusha', { c: ['#121218', '#3a3a48'] }]], acc: [['goatee', { c: ['#3a3a40', '#1a1a20'] }]], skin: SKINS.fair }),
+  f_yangsheng: folk('養生主', { hair: HAIR.grey, robe: '#a8b890', under: '#f0f0e0', head: HEAD.dao(HAIR.grey, ['#e8d8a0', '#8a7a4a']), acc: [['apron', { c: ['#f0ece0', '#c8c0b0'] }], ['beard', { c: ['#d8d8e0', '#9a9aa2'] }]] }),
+  // 南嶽關
+  f_dong: folk('董萬金', { robe: '#c89020', under: '#7a2a1a', trim: '#fff0b0', sash: '#7a2a1a', head: HEAD.scholar(HAIR.black, ['#7a2a1a', '#4a160e', '#2a0a06']), acc: [['goatee', { c: ['#2a2420', '#141210'] }], ['abacus', { c: ['#3a1a0a', '#ffd060'] }]] }),
+  npc_vet: folk('憫世生', { hair: HAIR.grey, robe: '#6a3a2a', under: '#8a6a4a', trim: '#c8a060', head: HEAD.wrap(HAIR.grey, ['#a02020', '#6a1010']), acc: [['eyepatch', { c: '#0c0a0c' }], ['stubble', { c: '#6a6a70' }]], blade: { len: 9, shaft: 30, w: 2, curve: 0, edge: '#f0f4f8', body: '#9aa4b0', guard: '#c02020', gw: 2, hilt: 12, grip: '#6a4a2a', pommel: '#8a96a4' }, pose: 'pole' }),
+  npc_han: folk('正聯會長', { robe: '#2a5a4a', under: '#d8d0b8', trim: '#e8c860', head: HEAD.knot(HAIR.black, '#e8c860'), acc: [['crown', { c: ['#fff0b0', '#d8b040', '#7a5a20'] }], ['beard', { c: ['#2a2420', '#141210'] }]], blade: SWORD('#e8c860') }),
+  f_yihaohan: folk('一好漢', { robe: '#5a4a3a', under: '#b89878', head: HEAD.wrap(HAIR.black, ['#3a3a3a', '#1a1a1a']), acc: [['beard', { c: ['#2a2420', '#141210'] }], ['apron', { c: ['#4a3a2a', '#2a2018'] }]], blade: HAMMER, skin: SKINS.tan, robeCollar: false }),
+  f_laozhu: folk('老祝', { hair: HAIR.grey, robe: '#6a6a5a', under: '#d8d0c0', head: HEAD.knot(HAIR.grey), acc: [['apron', { c: ['#f0ece0', '#c8c0b0'] }], ['goatee', { c: ['#c8c8d0', '#8a8a92'] }]], blade: CANE }),
+  // 雪莊
+  npc_tianzhen: folk('小天真', { robe: '#8a5a2a', under: '#e8d8b8', head: [['cap', { c: HAIR.brown }], ['topknot', { c: [HAIR.brown[0], HAIR.brown[1]], pin: '#e8d8b8' }]], blade: SICKLE, skin: SKINS.warm }),
+  f_wanyue: folk('彎月狐', { robe: '#6a4a2a', under: '#a88a6a', head: HEAD.wrap(HAIR.brown, ['#8a6a4a', '#5a4428']), acc: [['stubble', { c: '#2a2018' }]], blade: BOWB, pose: 'point' }),
+  f_meng: folk('夢雨涵', { robe: '#f4ecdc', under: '#e8c868', trim: '#e8c868', sash: '#c8a040', head: HEAD.lady(HAIR.black, '#ffffff', ['#ffffff', '#ffd060']), acc: [['beads', { c: ['#8a5a2a', '#c8a040', '#ffd060'] }]], skin: SKINS.fair }),
+  npc_monk: folk('不像僧', { robe: '#d87a1a', under: '#8a2a1a', trim: '#ffd060', sash: '#8a2a1a', head: HEAD.monk(), acc: [['beard', { c: ['#f0f0f4', '#b0b0b8'] }], ['beads', { c: ['#3a1a10', '#6a3a1a', '#e0c060'] }]], skin: ['#ecc4a0', '#b8846a', '#7e5444'] }),
+  f_huasha: folk('花紗', { robe: '#c8283a', under: '#ffe0e8', trim: '#ffd060', head: HEAD.lady(HAIR.black, '#ffd060', ['#ff80b0', '#ffffff']), skin: SKINS.fair }),
+  // 梵天宮
+  f_luoque: folk('羅雀', { robe: '#2a3050', under: '#c8c0a0', trim: '#e8d8a0', head: HEAD.dao(HAIR.black, ['#e8d8a0', '#8a7a4a']), acc: [['goatee', { c: ['#2a2420', '#141210'] }]], blade: WHISK }),
+  f_shuang: folk('霜月嬋', { robe: '#b8c0f0', under: '#ffffff', trim: '#ffffff', head: HEAD.lady(HAIR.black, '#e8f4ff', ['#ffffff', '#c8e0ff']), blade: FANB('#c8d8ff'), skin: SKINS.fair }),
+  f_xiaoxing: folk('上官星', { robe: '#e04a3a', under: '#fff0e0', trim: '#ffd060', head: [['cap', { c: RED_KID }], ['topknot', { c: [RED_KID[0], RED_KID[1]], pin: '#ffd060' }]], skin: SKINS.fair }),
+  f_yizhimei: folk('一枝梅', { robe: '#4a4a5a', under: '#c8b8a8', head: HEAD.wrap(HAIR.black, ['#e86a8a', '#a03a5a']), acc: [['stubble', { c: '#1a1410' }], ['apron', { c: ['#4a3a2a', '#2a2018'] }]], blade: HAMMER, robeCollar: false }),
+  f_feiyun: folk('緋雲', { robe: '#e0405a', under: '#fff0f0', trim: '#ffffff', head: HEAD.lady(HAIR.black, '#ffffff', ['#ffffff', '#ff6080']), acc: [['apron', { c: ['#f8f0e8', '#d8c8c0'] }]], skin: SKINS.fair }),
+  // 藏神秘 (江湖閒人, 五花衣): a hooded cloak in five colours, a gauze veil
+  npc_zang: { name: '藏神秘', noseFix: true, unarmed: true, pal: { hair: HAIR.brown, skin: SKINS.warm, cloak: ['#8a5ab0', '#5a2a7a', '#3a1458'], metal: ['#ffd040', '#2a8a5a', '#c84a2a', '#3a6ac8'], leather: ['#3a2a14', '#3a2a14'], cloth: ['#1a1410', '#2a6a4a', '#e0c040'], eye: '#ffe080' },
+    acc: [['hood', { c: ['#a06ad0', '#5a2a7a', '#2a0e48'] }], ['veil', { c: '#1a1424' }], ['collar', { c: ['#ffd040', '#2a8a5a'] }]] },
 };

@@ -103,8 +103,10 @@ Where a hero has no sourced move for a slot, the slot keeps its plain name (劍�
 ### Townsfolk
 
 Every named townsperson is a 天宇 character. The show has almost no shopkeepers, innkeepers or fishermen, so most of these are
-canon characters placed in a plausible role (a gentle or comic character as an innkeeper, a healer as the herb-seller). Their
-looks are unsourced (filler sprites) unless noted. Source keys:
+canon characters placed in a plausible role (a gentle or comic character as an innkeeper, a healer as the herb-seller). All are
+drawn on the hero sheet as people of the 江湖 (`folk()` in `js/chars.js`): crossed-collar robes and sashes, 短打 and aprons, an
+official's 烏紗帽, a constable's tasselled hat, 袈裟, buns with pins and flowers, 頭巾 and 斗笠, with canes, fans, hammers,
+abacuses, baskets and medicine boxes. Their looks are this game's own unless noted as sourced. Source keys:
 
 - **NW** = [newton 天宇布袋戲](https://www.newton.com.tw/wiki/天宇布袋戲/5145216)
 - **JD** = [jendow 天宇布袋戲](https://www.jendow.com.tw/wiki/天宇布袋戲)
@@ -176,7 +178,8 @@ Plain HTML, canvas and ES modules, with no build step. Serve the folder over HTT
 - `tools/tianyu.mjs [WxH] [hero]`: takes a screenshot of every boss, each technique, a town and the ending.
 - `tools/closeup.mjs`: close-ups of the characters.
 - `tools/ult.mjs`: one contact sheet per boss of every ultimate (telegraph and move).
-- `tools/folk.mjs`: the townsfolk with their names.
+- `tools/folk.mjs`: the townsfolk with their names, in every town.
+- `tools/npcs.mjs`: all townsfolk on one sheet (`shots/npcs.png`).
 - `tools/balance.mjs [hero]`: the autopilot without god mode, counting deaths.
 - `tools/thumb.mjs`: makes the thumbnail.
 

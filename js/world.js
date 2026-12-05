@@ -149,7 +149,7 @@ export const MAPS = {
       { t: 'barrel', x: 1400 }, { t: 'lantern', x: 1320, y: 110 }, { t: 'flag', x: 1560, col: '#16161a', text: '城' },
     ],
     npcs: [
-      { id: 'lin', look: 'elder', name: '銀河行', x: 400 }, { id: 'alian', look: 'ladyP', name: '顧馡雲', x: 700 },
+      { id: 'lin', hero: 'f_yinhe', name: '銀河行', x: 400 }, { id: 'alian', hero: 'f_gu', name: '顧馡雲', x: 700 },
       { id: 'ahai', hero: 'npc_wangling', name: '一劍忘齡', x: 1010, face: -1 }, { id: 'innkeeper', hero: 'npc_qian', name: '千少一九九九', x: 0, door: true },
     ],
     items: [{ id: 'basket', x: 1640, q: 'basket', after: 'boss1' }],
@@ -169,8 +169,8 @@ export const MAPS = {
       { t: 'crates', x: 1380, plat: true }, { t: 'tree', x: 1560 }, { t: 'tomb', name: 'bush', x: 1480 }, { t: 'sign', x: 1300, text: '後山' },
     ],
     npcs: [
-      { id: 'shiDaniang', look: 'ladyB', name: '玉姣容', x: 360 }, { id: 'innkeeper', look: 'keeper', name: '雲瀟灑', door: true },
-      { id: 'laoZheng', look: 'youthB', name: '長生竹', x: 720 }, { id: 'shiQuan', hero: 'npc_quan', name: '血指老人', x: 1090 }, { id: 'herbGran', look: 'ladyW', name: '思雅嫻', x: 1260, face: -1 },
+      { id: 'shiDaniang', hero: 'f_yu', name: '玉姣容', x: 360 }, { id: 'innkeeper', hero: 'f_yun', name: '雲瀟灑', door: true },
+      { id: 'laoZheng', hero: 'f_changsheng', name: '長生竹', x: 720 }, { id: 'shiQuan', hero: 'npc_quan', name: '血指老人', x: 1090 }, { id: 'herbGran', hero: 'f_siya', name: '思雅嫻', x: 1260, face: -1 },
     ],
     arena: { x0: 1300, x1: 1760, trigger: 1360, boss: 'kaiyan', adds: [['bandit', 1600], ['bandit', 1700]], flag: 'boss2' },
   }),
@@ -190,9 +190,9 @@ export const MAPS = {
       { t: 'house', kind: 'hall', x: 1690, roof: 'roof2', sign: '醉仙樓' }, { t: 'barrel', x: 1930 }, { t: 'crates', x: 1980 },
     ],
     npcs: [
-      { id: 'peddler', look: 'youth', name: '阿圖', x: 520 }, { id: 'innkeeper', look: 'keeper', name: '管九', door: true }, { id: 'zhao', hero: 'npc_zhao', name: '洪包通', x: 780 },
-      { id: 'sun', look: 'elder', name: '莫言悔', x: 1060 }, { id: 'teller', hero: 'npc_ran', name: '冉七', x: 1180, face: -1 }, { id: 'dojo', hero: 'npc_dojo', name: '天涯舞劍塵', door: true },
-      { id: 'smith', look: 'butcher', name: '憨龍', door: true }, { id: 'liuGirl', look: 'ladyR', name: '華容嫣然', x: 1590 },
+      { id: 'peddler', hero: 'f_atu', name: '阿圖', x: 520 }, { id: 'innkeeper', hero: 'f_guanjiu', name: '管九', door: true }, { id: 'zhao', hero: 'npc_zhao', name: '洪包通', x: 780 },
+      { id: 'sun', hero: 'f_moyan', name: '莫言悔', x: 1060 }, { id: 'teller', hero: 'npc_ran', name: '冉七', x: 1180, face: -1 }, { id: 'dojo', hero: 'npc_dojo', name: '天涯舞劍塵', door: true },
+      { id: 'smith', hero: 'f_hanlong', name: '憨龍', door: true }, { id: 'liuGirl', hero: 'f_huarong', name: '華容嫣然', x: 1590 },
     ],
     arena: { x0: 1880 - 300, x1: 2040, trigger: 1660, boss: 'tubaijie', adds: [['thug', 1900], ['thug', 1980]], flag: 'boss3', need: 'zhao_talked' },
     thugs: { q: 'thugs', at: [['thug', 300], ['thug', 360], ['thug', 420]] },
@@ -212,8 +212,8 @@ export const MAPS = {
       { t: 'house', kind: 'hut', x: 1380, roof: 'roof' }, { t: 'house', kind: 'hall', x: 1600, roof: 'roof', sign: '縣衙' }, { t: 'lantern', x: 1590, y: 130 }, { t: 'lantern', x: 1820, y: 130 },
     ],
     npcs: [
-      { id: 'xiaocui', look: 'ladyB', name: '千年蘭', x: 430 }, { id: 'innkeeper', look: 'keeper', name: '養生主', door: true }, { id: 'gengfu', look: 'elderB', name: '南宮秋', x: 1000 },
-      { id: 'xiucai', look: 'youthG', name: '杜鳳兒', x: 1350, face: -1 }, { id: 'zhou', hero: 'npc_zhou', name: '白香禮', x: 1700 },
+      { id: 'xiaocui', hero: 'f_qiannian', name: '千年蘭', x: 430 }, { id: 'innkeeper', hero: 'f_yangsheng', name: '養生主', door: true }, { id: 'gengfu', hero: 'f_nangong', name: '南宮秋', x: 1000 },
+      { id: 'xiucai', hero: 'f_du', name: '杜鳳兒', x: 1350, face: -1 }, { id: 'zhou', hero: 'npc_zhou', name: '白香禮', x: 1700 },
     ],
     arena: { x0: 1560, x1: 2120, trigger: 9999, boss: 'zuidao', adds: [['assassin', 1900], ['assassin', 2050], ['assassin', 1600]], flag: 'boss4', event: true },
   }),
@@ -232,7 +232,7 @@ export const MAPS = {
       { t: 'tomb', name: 'deadTree', x: 1700 }, { t: 'flag', x: 1840, col: '#c8a060', text: '陰' },
     ],
     npcs: [
-      { id: 'innkeeper', look: 'elderB', name: '老祝', door: true }, { id: 'huShang', look: 'butcher', name: '董萬金', x: 560 }, { id: 'smith', look: 'butcher', name: '一好漢', door: true },
+      { id: 'innkeeper', hero: 'f_laozhu', name: '老祝', door: true }, { id: 'huShang', hero: 'f_dong', name: '董萬金', x: 560 }, { id: 'smith', hero: 'f_yihaohan', name: '一好漢', door: true },
       { id: 'oldSoldier', hero: 'npc_vet', name: '憫世生', x: 1180 }, { id: 'hanLie', hero: 'npc_han', name: '正聯會長', x: 1360, face: -1 },
     ],
     arena: { x0: 1500, x1: 1960, trigger: 1560, boss: 'wanlijiang', adds: [['sand', 1800], ['sand', 1900], ['archer', 1940]], flag: 'boss5' },
@@ -252,7 +252,7 @@ export const MAPS = {
       { t: 'plum', x: 1280, seed: 5, snow: true }, { t: 'temple', x: 1560, text: '冰潭' },
     ],
     npcs: [
-      { id: 'hunterGirl', hero: 'npc_tianzhen', name: '小天真', x: 420 }, { id: 'innkeeper', look: 'ladyP', name: '花紗', door: true }, { id: 'villager6', look: 'ladyP', name: '夢雨涵', x: 960 },
+      { id: 'hunterGirl', hero: 'npc_tianzhen', name: '小天真', x: 420 }, { id: 'innkeeper', hero: 'f_huasha', name: '花紗', door: true }, { id: 'villager6', hero: 'f_meng', name: '夢雨涵', x: 960 },
       { id: 'huiming', hero: 'npc_monk', name: '不像僧', x: 1140, face: -1 },
     ],
     arena: { x0: 1300, x1: 1860, trigger: 1360, boss: 'gududu', adds: [['monk', 1620], ['monk', 1760]], flag: 'boss6' },
@@ -273,8 +273,8 @@ export const MAPS = {
       { t: 'house', kind: 'hall', x: 1440, roof: 'roof', sign: '茶樓' }, { t: 'gateTower', x: 1880, text: '法庭' }, { t: 'lanterns', x0: 1680, x1: 1900, y: 70, n: 5 },
     ],
     npcs: [
-      { id: 'innkeeper', look: 'ladyB', name: '緋雲', door: true }, { id: 'riddle', look: 'elderR', name: '羅雀', x: 690 }, { id: 'lady7', look: 'ladyR', name: '霜月嬋', x: 840, face: -1 },
-      { id: 'smith', look: 'fisher', name: '一枝梅', door: true }, { id: 'gu', hero: 'npc_zang', name: '藏神秘', x: 1520 }, { id: 'child7', look: 'youthG', name: '上官星', x: 1300 },
+      { id: 'innkeeper', hero: 'f_feiyun', name: '緋雲', door: true }, { id: 'riddle', hero: 'f_luoque', name: '羅雀', x: 690 }, { id: 'lady7', hero: 'f_shuang', name: '霜月嬋', x: 840, face: -1 },
+      { id: 'smith', hero: 'f_yizhimei', name: '一枝梅', door: true }, { id: 'gu', hero: 'npc_zang', name: '藏神秘', x: 1520 }, { id: 'child7', hero: 'f_xiaoxing', name: '上官星', x: 1300 },
     ],
     arena: { x0: 1660, x1: 2360, trigger: 1720, boss: 'xiangjiuling', adds: [], flag: 'boss7', need: 'gu_talked' },
     thief: { q: 'purse', x: 1000 },

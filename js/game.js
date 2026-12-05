@@ -73,7 +73,7 @@ export function loadMap(id, entry = 'start', x = null) {
   // event enemies that come with an accepted side task
   if (M.thugs && S.quests[M.thugs.q] === 'active' && !S.flags.thugs_done) for (const [t, ex] of M.thugs.at) { const e = makeEnemy(t, ex, M.ch); e.tag = 'thugs'; G.enemies.push(e); }
   if (M.thief && S.quests[M.thief.q] === 'active' && !S.flags.thief_done) { const e = makeEnemy('thief', M.thief.x, M.ch); e.tag = 'thief'; G.enemies.push(e); }
-  if (M.lostHunter && S.quests.hunter === 'active' && !S.flags.hunter_found) G.npcs.push(makeNpc({ id: 'lostHunter', look: 'youthB', name: '彎月狐', x: M.lostHunter }, M));
+  if (M.lostHunter && S.quests.hunter === 'active' && !S.flags.hunter_found) G.npcs.push(makeNpc({ id: 'lostHunter', hero: 'f_wanyue', name: '彎月狐', x: M.lostHunter }, M));
   G.cam = clamp(G.p.x - VW / 2, 0, M.w - VW); G.camT = G.cam;
   ev('mapEnter', { id });
   persist();

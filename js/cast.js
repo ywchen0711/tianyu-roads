@@ -351,6 +351,51 @@ const ACC = {
     const [wood, smoke] = o.c; for (let i = 0; i < 6; i++) px(g, x + 2 + i, y + 3 + Math.floor(i / 3), wood); R(g, x + 7, y + 2, 2, 2, wood);
     if (!sil) for (let i = 0; i < 4; i++) { const k = ((a * 0.8 + i / 4) % 1); g.globalAlpha = 0.7 * (1 - k); px(g, x + 8 + Math.sin(a * 2 + i) * 2, y + 1 - k * 10, i % 2 ? smoke : '#ffffff'); } g.globalAlpha = 1;
   } },
+  zhouhelm: { layer: 'head', draw(g, x, y, o, a) { // 兜鍪: a Chinese helmet, a spike with a red tassel, a flap over the neck
+    const [L, M, D, T] = o.c;
+    rows(g, x, y, [[-9, -3, 1], [-8, -5, 3], [-7, -6, 3], [-6, -6, 4], [-5, -6, 4], [-4, -7, 4]], M); R(g, x - 4, y - 8, 4, 1, L); R(g, x - 7, y - 4, 12, 1, D);
+    R(g, x - 1, y - 12, 1, 3, L); for (let i = 0; i < 5; i++) px(g, x - 1 - i * 0.6 + Math.sin(a * 4 + i) * 0.4, y - 12 + i * 0.6, T); px(g, x, y - 12, T);
+    for (let r = -3; r <= 2; r++) R(g, x - 8, y + r, 3, 1, r % 2 ? M : D);
+  } },
+  // ---- townsfolk of the 天宇 edition: hats, hair, robes and things they carry
+  wusha: { layer: 'head', draw(g, x, y, o) { // 烏紗帽: the official's black gauze hat, its two wings sticking out behind
+    const [K, L] = o.c; rows(g, x, y, [[-11, -4, 2], [-10, -5, 3], [-9, -5, 3], [-8, -6, 3], [-7, -6, 4], [-6, -6, 4], [-5, -6, 4], [-4, -6, 4]], K);
+    R(g, x - 13, y - 8, 8, 2, K); R(g, x - 13, y - 8, 8, 1, L); R(g, x - 6, y - 4, 11, 1, L);
+  } },
+  butou: { layer: 'head', draw(g, x, y, o) { // a constable's black hat with a red tassel on top
+    const [K, Rd] = o.c; rows(g, x, y, [[-9, -4, 2], [-8, -5, 3], [-7, -6, 3], [-6, -6, 4], [-5, -6, 4], [-4, -6, 4]], K);
+    R(g, x - 7, y - 4, 12, 1, Rd); dots(g, x, y, [[-1, -10], [-2, -11], [0, -11], [-1, -12], [-3, -12], [1, -12]], Rd);
+  } },
+  kerchief: { layer: 'head', draw(g, x, y, o, a) { // 頭巾: a cloth wrapped over the head, its knot hanging behind
+    const [M, D] = o.c; rows(g, x, y, [[-9, -3, 2], [-8, -5, 3], [-7, -6, 4], [-6, -6, 4], [-5, -6, 4], [-4, -6, 3]], M);
+    dots(g, x, y, [[-6, -5], [-6, -4], [3, -8], [4, -6]], D);
+    for (let i = 1; i <= 5; i++) px(g, x - 7 - i * 0.6, y - 5 + i + Math.sin(a * 4 + i) * 0.5, i % 2 ? M : D);
+  } },
+  twinbuns: { layer: 'head', draw(g, x, y, o) { // 雙丫髻: a child's two knots of hair
+    const [L, M] = o.c; for (const bx of [-6, 1]) { rows(g, x + bx, y, [[-11, 0, 2], [-10, -1, 3], [-9, -1, 3]], M); px(g, x + bx, y - 11, L); }
+    if (o.ribbon) { px(g, x - 5, y - 8, o.ribbon); px(g, x + 2, y - 8, o.ribbon); }
+  } },
+  flower: { layer: 'head', draw(g, x, y, o) { const [P, C] = o.c; dots(g, x, y, [[-6, -8], [-5, -9], [-4, -8], [-5, -7]], P); px(g, x - 5, y - 8, C); } },
+  collar: { layer: 'body', draw(g, x, y, o) { // 交領: the crossed collar of a robe, left over right, a sash at the waist
+    const [L, S] = o.c; for (let i = 0; i < 6; i++) { px(g, x - 4 + i, y + 6 + i, L); px(g, x - 3 + i, y + 6 + i, L); }
+    for (let i = 0; i < 3; i++) px(g, x + 2 - i, y + 6 + i, L);
+    if (S) { R(g, x - 6, y + 17, 11, 2, S); px(g, x - 6, y + 19, S); px(g, x - 6, y + 20, S); }
+  } },
+  apron: { layer: 'body', draw(g, x, y, o) { const [M, D] = o.c; R(g, x - 3, y + 13, 7, 11, M); R(g, x - 3, y + 13, 7, 1, D); R(g, x - 5, y + 13, 11, 1, D); } },
+  abacus: { layer: 'body', draw(g, x, y, o) { // an abacus held at the waist
+    const [F, B] = o.c; R(g, x + 2, y + 13, 9, 6, F); for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) px(g, x + 3 + k * 2, y + 14 + r * 2 - (r === 0 ? 0 : 0), B); R(g, x + 3, y + 15, 7, 1, F);
+  } },
+  basket: { layer: 'back', draw(g, x, y, o) { // a bamboo basket (or a medicine box) on the back
+    const [M, D, L] = o.c; if (o.box) { R(g, x - 13, y + 3, 6, 10, M); R(g, x - 13, y + 3, 6, 1, L); R(g, x - 13, y + 7, 6, 1, D); px(g, x - 10, y + 5, o.box); return; }
+    rows(g, x, y, [[4, -13, -7], [5, -13, -7], [6, -13, -7], [7, -12, -7], [8, -12, -7], [9, -12, -8], [10, -11, -8]], M);
+    for (let r = 4; r <= 10; r += 2) R(g, x - 13, y + r, 6, 1, D); R(g, x - 14, y + 3, 8, 1, L);
+  } },
+  veil: { layer: 'head', face: true, draw(g, x, y, o, a) { // a gauze veil hanging from the hood over the face
+    g.globalAlpha = 0.75; for (let c = -2; c <= 4; c += 2) for (let r = -2; r <= 5; r++) px(g, x + c + (r > 2 ? Math.round(Math.sin(a * 2 + c) * 0.5) : 0), y + r, o.c); g.globalAlpha = 1;
+  } },
+  taoguan: { layer: 'head', draw(g, x, y, o) { // 道冠: a small Daoist crown on the topknot, a pin through it
+    const [L, M] = o.c; rows(g, x, y, [[-12, -3, 0], [-11, -3, 0], [-10, -4, 1]], M); px(g, x - 2, y - 13, L); R(g, x - 6, y - 11, 9, 1, L);
+  } },
   // ---- for the 天宇 cast
   scrollback: { layer: 'back', draw(g, x, y, o) { // 天地二書卷: two scrolls crossed on his back, their knobs over the shoulders
     const [P, E, K, L] = o.c;
